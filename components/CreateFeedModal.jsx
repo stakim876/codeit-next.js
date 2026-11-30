@@ -1,96 +1,99 @@
 /*
-  복습: 새 게시물 창에서 고른 사진을 미리보기
-  핵심: 파일 선택 버튼이 숨긴 input을 누르고, 고른 파일은 임시 주소로 미리보기에 넣는다. 닫기는 onClose다.
-  이유: 창을 닫는 상태는 이 컴포넌트가 갖지 않는다. 부모인 CreateFeedModalRoot가 스토어의 closeCreateFeed를 넘긴다.
-  실행: 사진이 없으면 고르기 안내가 나오고, 있으면 600 크기 미리보기와 다른 사진 고르기가 나온다. 배경이나 X를 누르면 onClose가 호출된다. 이 파일은 서버에 글을 올리지 않는다.
-  활용: 만들기 버튼으로 연 창에서 사진만 먼저 고르게 할 때 쓴다.
+  복습: 고른 사진을 올리고 글을 써서 새 게시물을 만들기
+  핵심: 단계 1은 사진, 단계 2는 글이다. 공유하면 사진을 먼저 올리고, 받은 주소와 글로 게시물을 만든 뒤 피드를 다시 받는다.
+  이유: 서버는 사진 파일과 글을 한 요청으로 받지 않는다. 올리는 중에 창을 닫으면 미리보기 주소만 남고 게시물은 반만 생긴다.
+  실행: 사진을 고르면 step이 2가 된다. 공유하기는 uploadApi.images 다음 postApi.create다. 성공하면 posts 쿼리를 다시 받고 onClose다. isPending이면 ✕와 바깥 클릭은 무시한다.
+  활용: 만들기 버튼으로 연 창에서 사진과 글을 서버에 남길 때 쓴다.
 */
 
 // ~/instagram-next/components/CreateFeedModal.jsx
-import { useRef, useState } from "react";
-import Image from "next/image";
-import { FaImages, FaXmark } from "react-icons/fa6";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FaXmark } from "react-icons/fa6";
 import styles from "./CreateFeedModal.module.scss";
-import carousel from "./Carousel.module.scss";
+import CreateFeedHeader from "./CreateFeedHeader.jsx";
+import CreateFeedUpload from "./CreateFeedUpload.jsx";
+import CreateFeedWrite from "./CreateFeedWrite.jsx";
+import { postApi, uploadApi } from "@/services/api.js";
 
 const CreateFeedModal = ({ onClose }) => {
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const fileInputRef = useRef(null);
+  const [step, setStep] = useState(1);
+  const [files, setFiles] = useState([]);
+  const [previewUrls, setPreviewUrls] = useState([]);
+  const [content, setContent] = useState("");
+  const queryClient = useQueryClient();
 
-  const handlePick = () => {
-    fileInputRef.current.click();
+  // 사진을 고르면 파일마다 미리보기 주소를 만들고 단계 2 로 간다.
+  const handleFilesSelected = (selected) => {
+    setFiles(selected);
+    setPreviewUrls(selected.map((file) => URL.createObjectURL(file)));
+    setStep(2);
   };
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
+  // 미리보기 주소 목록이 바뀌면(다시 고르면) 앞 목록을, 모달이 닫히면 마지막 목록을 해제한다.
+  useEffect(() => {
+    return () => {
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [previewUrls]);
 
-    if (file) {
-      setPreviewUrl(URL.createObjectURL(file));
-    }
+  const { mutate, isPending } = useMutation({
+    // 사진을 먼저 올려 주소를 받고, 그 주소와 글로 게시물을 만든다.
+    mutationFn: async () => {
+      const { imageUrls } = await uploadApi.images(files);
+      // 사진의 대체 텍스트(alt)를 받는 입력칸이 따로 없어서 글을 그대로 보낸다.
+      await postApi.create({ content, postAlt: content, imageUrls });
+    },
+    // 피드를 다시 받은 뒤에 모달을 닫는다 — 모달이 닫히면 새 게시물이 피드 맨 위에 있다.
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["posts"] });
+      onClose();
+    },
+    // 실패를 알리는 문장은 아직 없다 — Console 에만 남긴다.
+    onError: (error) => {
+      console.error(error);
+    },
+  });
 
-    fileInputRef.current.value = "";
+  const handleShare = () => {
+    mutate();
+  };
+
+  // 올리는 동안에는 ✕ 나 바깥을 눌러도 닫지 않는다.
+  const handleClose = () => {
+    if (isPending) return;
+    onClose();
   };
 
   return (
     <div className={styles.modalContainer}>
-      <div className={styles.modalBackdrop} onClick={onClose} />
+      <div className={styles.modalBackdrop} onClick={handleClose} />
 
-      <button className={styles.modalCloseButton} onClick={onClose} type="button">
+      <button className={styles.modalCloseButton} onClick={handleClose} type="button">
         <FaXmark />
       </button>
 
       <div className={styles.modalContent}>
-        <div className={styles.modalHeader}>
-          <h2 className={styles.modalTitle}>새 게시물 만들기</h2>
-        </div>
+        <CreateFeedHeader
+          step={step}
+          isSharing={isPending}
+          onBack={() => setStep(1)}
+          onShare={handleShare}
+        />
 
         <div className={styles.modalBody}>
-          <div className={`${styles.step} ${styles.active}`}>
-            <div className={styles.uploadContainer}>
-              <input
-                type="file"
-                ref={fileInputRef}
-                accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
-                style={{ display: "none" }}
-                onChange={handleFileChange}
-              />
+          <div className={`${styles.step} ${step === 1 ? styles.active : ""}`}>
+            <CreateFeedUpload onFilesSelected={handleFilesSelected} />
+          </div>
 
-              {previewUrl ? (
-                <>
-                  <div className={styles.previewContainer}>
-                    <div className={styles.previewArea}>
-                      <div className={carousel.carouselSlide}>
-                        <Image
-                          src={previewUrl}
-                          alt="고른 사진 미리보기"
-                          width={600}
-                          height={600}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    className={styles.uploadButton}
-                    onClick={handlePick}
-                    type="button"
-                  >
-                    다른 사진 고르기
-                  </button>
-                </>
-              ) : (
-                <div className={styles.uploadArea}>
-                  <FaImages size={48} color="#262626" />
-                  <p>사진과 동영상을 여기에 끌어다 놓으세요</p>
-                  <button
-                    className={styles.uploadButton}
-                    onClick={handlePick}
-                    type="button"
-                  >
-                    컴퓨터에서 선택
-                  </button>
-                </div>
-              )}
-            </div>
+          <div className={`${styles.step} ${step === 2 ? styles.active : ""}`}>
+            {step === 2 && (
+              <CreateFeedWrite
+                previewUrls={previewUrls}
+                content={content}
+                onContentChange={setContent}
+              />
+            )}
           </div>
         </div>
       </div>

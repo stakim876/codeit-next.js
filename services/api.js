@@ -1,9 +1,9 @@
 /*
   복습: Access 토큰이 만료되면 새 토큰을 받고 원래 요청을 한 번 다시 보내기
-  핵심: TOKEN_EXPIRED면 POST /auth/reissue를 한 번만 보내고, 기다리던 요청은 그 결과를 같이 쓴 뒤 원래 요청을 한 번 다시 보낸다.
-  이유: 같은 Refresh 토큰을 두 번 쓰면 서버가 이미 쓴 토큰으로 보고 로그인 기록을 지운다. 화면은 재발급을 직접 부르지 않는다.
-  실행: 실패 코드가 TOKEN_EXPIRED이고 retried가 아니면 reissue를 기다린다. 그다음 같은 method, params, body로 retried true를 넣어 한 번만 다시 보낸다. 소셜 계정 목록은 GET /auth/social-accounts, 끊기는 DELETE /auth/social-accounts/제공자다.
-  활용: 피드, 하트, 검색, 계정 연결이 토큰 기한 때문에 끊기지 않게 할 때 쓴다.
+  핵심: TOKEN_EXPIRED면 POST /auth/reissue를 한 번만 보내고, 기다리던 요청은 그 결과를 같이 쓴 뒤 원래 요청을 한 번 다시 보낸다. 파일은 FormData 그대로 보낸다.
+  이유: 같은 Refresh 토큰을 두 번 쓰면 서버가 이미 쓴 토큰으로 보고 로그인 기록을 지운다. 파일에 JSON 헤더를 붙이면 서버가 사진으로 읽지 못한다.
+  실행: 실패 코드가 TOKEN_EXPIRED이고 retried가 아니면 reissue를 기다린다. body가 FormData면 Content-Type을 적지 않는다. 게시물 만들기는 POST /posts, 사진 올리기는 필드 이름 images로 POST /uploads다.
+  활용: 피드, 하트, 검색, 계정 연결, 사진 게시가 토큰 기한 때문에 끊기지 않게 할 때 쓴다.
 */
 
 // ~/instagram-next/services/api.js
@@ -37,8 +37,12 @@ async function request(path, { method, params, body, retried = false } = {}) {
   const query = params === undefined ? "" : `?${new URLSearchParams(params)}`;
   const options = { method };
 
-  // 보낼 값이 있으면 JSON 글자로 바꾸고, 본문이 JSON 이라는 것을 헤더로 알린다.
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    // 파일은 FormData 그대로 보낸다 — Content-Type 헤더는 적지 않는다.
+    // 브라우저가 multipart/form-data 와, 파트와 파트 사이에 넣을 boundary 글자를 직접 적는다.
+    options.body = body;
+  } else if (body !== undefined) {
+    // 보낼 값이 있으면 JSON 글자로 바꾸고, 본문이 JSON 이라는 것을 헤더로 알린다.
     options.headers = { "Content-Type": "application/json" };
     options.body = JSON.stringify(body);
   }
@@ -80,8 +84,19 @@ export const postApi = {
   getPage: (params) => request("/posts", { params }),
   likePost: (id) => request(`/posts/${id}/likes/me`, { method: "PUT" }),
   unlikePost: (id) => request(`/posts/${id}/likes/me`, { method: "DELETE" }),
+  create: (body) => request("/posts", { method: "POST", body }),
 };
 
 export const memberApi = {
   search: (keyword) => request("/members/search", { params: { keyword } }),
+};
+
+export const uploadApi = {
+  // 사진 파일들을 올리고, 서버가 저장한 사진의 주소 목록을 받는다.
+  // 필드 이름 images 는 서버와 정한 이름이라 화면 컴포넌트는 파일 배열만 넘기면 된다.
+  images: (files) => {
+    const formData = new FormData();
+    files.forEach((file) => formData.append("images", file));
+    return request("/uploads", { method: "POST", body: formData });
+  },
 };
