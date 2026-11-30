@@ -2,7 +2,7 @@
   복습: 글 목록을 두 개씩 이어서 받기
   핵심: postApi.getPage는 limit만 보내고, 다음 페이지부터는 cursor를 더한다. 누가 보는지는 서버가 로그인 정보로 정한다.
   이유: 첫 페이지에 cursor=null을 실으면 서버가 그 글자를 커서로 읽는다. 커서는 두 번째 요청부터 넣는다.
-  실행: me가 오기 전에는 요청하지 않는다. 맨 아래 칸이 보이면 다음 페이지를 요청하고, 카드에는 그 사람 번호를 viewerId로 넘긴다.
+  실행: me가 오기 전에는 요청하지 않는다. 맨 아래 칸이 보이면 다음 페이지를 요청하고, 카드에는 그 사람 번호를 viewerId로 넘긴다. 말풍선과 «댓글 N개 보기»는 /p/게시물번호로 간다.
   활용: 피드를 스크롤할 때마다 다음 글을 붙일 때 쓴다.
 */
 
@@ -10,6 +10,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import styles from "./FeedList.module.scss";
 import stateStyles from "./StatusMessage.module.scss";
@@ -32,6 +33,7 @@ function getPostPage(pageParam) {
 }
 
 const FeedList = () => {
+  const router = useRouter();
   const { data: me } = useMe();
   const { data, isPending, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
@@ -101,6 +103,8 @@ const FeedList = () => {
             commentCount={post.commentCount}
             isFirst={index === 0}
             viewerId={me.id}
+            // 말풍선 버튼과 «댓글 N개 보기» 는 게시물 하나의 주소로 간다.
+            onOpenDetail={() => router.push(`/p/${post.id}`)}
           />
         ))}
       </div>

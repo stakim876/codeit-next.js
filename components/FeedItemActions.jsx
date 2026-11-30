@@ -1,10 +1,18 @@
+/*
+  복습: 피드 말풍선 버튼을 게시물 상세로 연결하기
+  핵심: 댓글 아이콘 버튼만 onOpenDetail을 부른다.
+  이유: 하트는 좋아요, 말풍선은 그 글의 상세다. 하는 일이 다르다.
+  실행: 말풍선을 누르면 onOpenDetail이 호출된다.
+  활용: 피드 카드에서 /p/번호로 여는 버튼으로 쓴다.
+*/
+
 // ~/instagram-next/components/FeedItemActions.jsx
 "use client";
 
 import { FaHeart, FaRegBookmark, FaRegComment, FaRegHeart, FaRegPaperPlane } from "react-icons/fa6";
 import styles from "./FeedItem.module.scss";
 
-const FeedItemActions = ({ likeCount, liked, isPending, onToggleLike }) => {
+const FeedItemActions = ({ likeCount, liked, isPending, onToggleLike, onOpenDetail }) => {
   return (
     <div className={styles.actions}>
       <div className={styles.actionButtons}>
@@ -18,7 +26,9 @@ const FeedItemActions = ({ likeCount, liked, isPending, onToggleLike }) => {
           >
             {liked ? <FaHeart className={styles.liked} /> : <FaRegHeart />}
           </button>
-          <button type="button" className={styles.actionButton}><FaRegComment /></button>
+          <button type="button" className={styles.actionButton} onClick={onOpenDetail}>
+            <FaRegComment />
+          </button>
           <button type="button" className={styles.actionButton}><FaRegPaperPlane /></button>
         </div>
         <button type="button" className={styles.actionButton}><FaRegBookmark /></button>
