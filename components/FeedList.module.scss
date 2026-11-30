@@ -1,7 +1,7 @@
-// src/components/feed/FeedList.module.scss
+// ~/instagram-next/components/FeedList.module.scss
 .feedList {
-  max-width: 470px; // 피드 너비를 게시글 한 장 크기로 제한
-  margin: 30px auto; // 목록을 화면 가운데에 둠
+  max-width: 470px;
+  margin: 30px auto;
 }
 
 .loader {
@@ -20,7 +20,7 @@
 }
 
 .skeletonHeader {
-  display: flex; // 아바타와 이름을 가로로 배치
+  display: flex;
   align-items: center;
   padding: 14px 16px;
   gap: 12px;
@@ -31,7 +31,7 @@
   height: 32px;
   border-radius: 50%;
   background: #efefef;
-  animation: shimmer 1.5s infinite linear; // 로딩 중 밝기가 반복해서 바뀜
+  animation: shimmer 1.5s infinite linear;
 }
 
 .skeletonUsername {
@@ -39,26 +39,26 @@
   height: 14px;
   border-radius: 4px;
   background: #efefef;
-  animation: shimmer 1.5s infinite linear; // 로딩 중 밝기가 반복해서 바뀜
+  animation: shimmer 1.5s infinite linear;
 }
 
 .skeletonImage {
-  width: 100%; // 로딩 중 사진 자리. 게시글처럼 정사각형
+  width: 100%;
   aspect-ratio: 1 / 1;
   background: #efefef;
-  animation: shimmer 1.5s infinite linear; // 로딩 중 밝기가 반복해서 바뀜
+  animation: shimmer 1.5s infinite linear;
 }
 
 .skeletonFooter {
   padding: 6px 16px 16px 16px;
   display: flex;
-  flex-direction: column; // 아이콘과 글 줄을 세로로 쌓음
+  flex-direction: column;
   gap: 12px;
   align-items: flex-start;
 }
 
 .skeletonIconGroup {
-  display: flex; // 아이콘 자리를 가로로 나열
+  display: flex;
   gap: 16px;
 }
 
@@ -67,15 +67,15 @@
   height: 24px;
   border-radius: 50%;
   background: #efefef;
-  animation: shimmer 1.5s infinite linear; // 로딩 중 밝기가 반복해서 바뀜
+  animation: shimmer 1.5s infinite linear;
 }
 
 .skeletonTextLine {
   width: 80%;
-  height: 14px; // 본문 한 줄 높이. 로딩 자리도 글줄과 같게 둔다.
+  height: 14px;
   border-radius: 4px;
   background: #efefef;
-  animation: shimmer 1.5s infinite linear; // 로딩 중 밝기가 반복해서 바뀜
+  animation: shimmer 1.5s infinite linear;
 }
 
 .skeletonTextLineShort {
@@ -83,17 +83,17 @@
   height: 14px;
   border-radius: 4px;
   background: #efefef;
-  animation: shimmer 1.5s infinite linear; // 로딩 중 밝기가 반복해서 바뀜
+  animation: shimmer 1.5s infinite linear;
 }
 
 @keyframes shimmer {
-  0% { opacity: 1; } // 시작은 밝음
-  50% { opacity: 0.5; } // 중간에서 어두워짐
-  100% { opacity: 1; } // 끝에서 다시 밝아짐
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
 }
 
 @media (max-width: 640px) {
   .feedList {
-    margin: 0; // 좁은 화면에서는 바깥 여백을 없앰
+    margin: 0;
   }
 }

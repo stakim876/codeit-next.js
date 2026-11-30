@@ -10,14 +10,14 @@ import { signupSchema, PHONE } from "./signupSchema.js";
 import { useDuplicateCheck } from "./useDuplicateCheck.js";
 import { authApi } from "@/services/api.js";
 
-// 가입이 실패했을 때 에러 코드마다 문장을 보여 줄 입력칸 ㅡ 입력칸의 name 속성과 같다.
+// 가입이 실패했을 때 에러 코드마다 문장을 보여 줄 입력칸 — 입력칸의 name 속성과 같다.
 const FIELD = {
   USERNAME_TAKEN: "username",
   EMAIL_TAKEN: "emailOrPhone",
   PHONE_TAKEN: "emailOrPhone",
 };
 
-// 입력칸 하나 ㅡ 칸마다 같은 마크업을 되풀이하지 않으려고 컴포넌트로 뗐다.
+// 입력칸 하나 — 칸마다 같은 마크업을 되풀이하지 않으려고 컴포넌트로 뗐다.
 function SignupField({ type, name, placeholder, value, onChange, error, checked = true }) {
   // 아무것도 안 친 칸은 빨간색도 초록색도 아니다. 서버의 답을 기다리는 칸도 아직 초록이 아니다.
   const typed = value !== "";
@@ -25,23 +25,23 @@ function SignupField({ type, name, placeholder, value, onChange, error, checked 
   const passed = typed && error === undefined && checked;
 
   return (
-    <div 
+    <div
       className={`${styles.formField} ${failed ? styles.error : ""} ${passed ? styles.success : ""}`}
     >
-     <div className={styles.inputContainer}>
-       <input 
-         type={type}
-         name={name}
-         placeholder={placeholder}
-         required
-         value={value}
-         onChange={onChange}
+      <div className={styles.inputContainer}>
+        <input
+          type={type}
+          name={name}
+          placeholder={placeholder}
+          required
+          value={value}
+          onChange={onChange}
         />
         {passed && <div className={styles.successIcon}></div>}
-        {failed && <div className={styles.errorIcon}></div>} 
-      </div> 
-       {failed && <span className={styles.errorMessage}>{error}</span>}
-    </div>  
+        {failed && <div className={styles.errorIcon}></div>}
+      </div>
+      {failed && <span className={styles.errorMessage}>{error}</span>}
+    </div>
   );
 }
 
@@ -62,7 +62,7 @@ export default function SignupForm() {
     reset();
   };
 
-  // 그릴 때마다 지금 입력값을 규칙에 대 본다 ㅡ 결과를 State 따로 들고 있지 않는다.
+  // 그릴 때마다 지금 입력값을 규칙에 대 본다 — 결과를 State 로 따로 들고 있지 않는다.
   const result = signupSchema.safeParse(form);
   const errors = result.success ? {} : z.flattenError(result.error).fieldErrors;
 
@@ -72,16 +72,16 @@ export default function SignupForm() {
 
   // 규칙은 통과했는데 누가 이미 쓰고 있으면 서버가 준 문장을 보여 준다.
   const takenMessage = (check) => (check?.available === false ? check.message : undefined);
-  const canSubmit = 
+  const canSubmit =
     result.success && contactCheck?.available === true && usernameCheck?.available === true;
 
   const { mutate, isPending, error, reset } = useMutation({
     mutationFn: authApi.signup,
-    // 가입이 끝나면 방금 가입한 사용자 이름을 주소에 실어 로그인 화면으 간다.
+    // 가입이 끝나면 방금 가입한 사용자 이름을 주소에 실어 로그인 화면으로 간다.
     onSuccess: (data) => router.push(`/login?${new URLSearchParams({ username: data.username })}`),
   });
-  
-  // 가입이 실패하면 에러 코드로 문장을 보여 줄 칸을 고른다 ㅡ 표에 없는 코드면 버튼 위(form)에 보여 준다.
+
+  // 가입이 실패하면 에러 코드로 문장을 보여 줄 칸을 고른다 — 표에 없는 코드면 버튼 위(form)에 보여 준다.
   const failedField = error ? (FIELD[error.code] ?? "form") : undefined;
   const serverError = (name) => (failedField === name ? error.message : undefined);
 
@@ -109,7 +109,7 @@ export default function SignupForm() {
         value={form.name}
         onChange={handleChange}
         error={errors.name?.[0]}
-      />  
+      />
       <SignupField
         type="text"
         name="username"
@@ -119,7 +119,7 @@ export default function SignupForm() {
         error={errors.username?.[0] ?? takenMessage(usernameCheck) ?? serverError("username")}
         checked={usernameCheck !== undefined}
       />
-      <SignupField 
+      <SignupField
         type="password"
         name="password"
         placeholder="비밀번호"
@@ -129,9 +129,9 @@ export default function SignupForm() {
       />
 
       <p className={styles.privacyText}>
-        저희 서비스를 이용하는 사람이 회원님의 연락처 정보를 Instagram에 업로드했을 수도 있습니다
+        저희 서비스를 이용하는 사람이 회원님의 연락처 정보를 Instagram에 업로드했을 수도 있습니다.
         <a href="#">더 알아보기</a>
-      </p>      
+      </p>
 
       {failedField === "form" && <span className={styles.errorMessage}>{error.message}</span>}
 

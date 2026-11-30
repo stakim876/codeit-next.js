@@ -32,7 +32,6 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-# 실제 주소는 커밋하지 않고, 예시 파일만 남긴다.
 !.env.example
 
 # vercel
@@ -41,5 +40,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-.omc/

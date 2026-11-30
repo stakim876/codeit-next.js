@@ -1,22 +1,21 @@
-// src/pages/feed/FeedPage.module.scss
+// ~/instagram-next/components/FeedPage.module.scss
 
 .mainContent {
-  flex: 1; // 남은 가로 공간을 채움
-  max-width: 630px; // 본문 영역 최대 너비
-  margin: 0 auto 0 375px; // 왼쪽 사이드바 너비만큼 띄워 본문을 둠
+  flex: 1;
+  max-width: 630px;
+  margin: 0 auto 0 375px;
   padding: 30px 0;
 }
 
 .sidebar {
-  width: 319px; // 오른쪽 사이드바 너비
+  width: 319px;
 
   @media (max-width: 1000px) {
-    display: none; // 화면이 좁으면 사이드바를 숨김
+    display: none;
   }
 }
 
 @media (max-width: 1263px) {
-  // 페이지가 쓰는 클래스는 mainContent다. feedLayout이 붙은 요소가 있을 때만 이 여백이 적용된다.
   .feedLayout {
     margin-left: 244px; // 화면이 좁아지면 사이드바 바로 옆에 붙임
     padding: 30px 20px 0;

@@ -6,26 +6,25 @@
   활용: 프론트와 API를 다른 포트로 띄우고, 화면 주소는 하나로 두고 싶을 때 쓴다.
 */
 
+// ~/instagram-next/next.config.mjs
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // /api/v2/posts 와 /api/v2/auth 는 이 앱이 아니라 API_URL의 서버로 넘긴다.
   async rewrites() {
     return [
       {
-        source: '/api/v2/posts/:path*',
+        source: "/api/v2/posts/:path*",
         destination: `${process.env.API_URL}/api/v2/posts/:path*`,
       },
       {
-        source: '/api/v2/auth/:path*',
+        source: "/api/v2/auth/:path*",
         destination: `${process.env.API_URL}/api/v2/auth/:path*`,
       },
     ];
   },
   images: {
-    remotePatterns: [new URL('https://picsum.photos/seed/**')],
+    remotePatterns: [new URL("https://picsum.photos/seed/**")],
   },
 };
 

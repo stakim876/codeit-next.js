@@ -1,19 +1,26 @@
+/*
+  복습: 피드와 프로필 화면에 사이드바와 연결 결과를 두기
+  핵심: AuthGuard와 Sidebar는 그대로 두고, LinkResult만 Suspense로 감싼다.
+  이유: LinkResult는 주소의 쿼리를 읽는다. 그 값은 요청이 와야 알 수 있으므로 Suspense가 필요하다. 그리는 것이 없어서 fallback은 null이다.
+  실행: 로그인된 /와 /아이디에서 왼쪽 메뉴가 있고, ?linked=나 ?error=가 있으면 알림만 뜨고 주소는 쿼리 없이 남는다.
+  활용: 로그인 화면에는 메뉴를 두지 않고, 로그인 후 화면에서만 연결 결과를 읽을 때 쓴다.
+*/
+
 // ~/instagram-next/app/(main)/layout.js
-// (main)은 주소에 붙지 않는 묶음. 홈(/)과 /[username]이 children으로 들어온다.
-import AuthGuard from '@/components/AuthGuard.jsx';
-import Sidebar from '@/components/Sidebar.jsx';
+import { Suspense } from "react";
+import Sidebar from "@/components/Sidebar.jsx";
+import AuthGuard from "@/components/AuthGuard.jsx";
+import LinkResult from "@/components/LinkResult.jsx";
 
-// 피드·프로필 공통 레이아웃. 왼쪽 메뉴는 여기만 그린다. 로그인 화면에는 없다.
 export default function MainLayout({ children }) {
-  // 이 줄을 켜면 아래 메뉴 대신 (main)/error.js가 나온다. 지금은 메뉴가 그려지게 꺼 둔다.
-  // throw new Error('사이드바를 그리지 못했어요');
-
   return (
-    // 메뉴와 페이지는 형제라 fragment로 묶는다.
     <>
       <AuthGuard />
+      {/* 주소의 쿼리를 읽는 컴포넌트라 Suspense 로 감싼다 — 그리는 것이 없어서 fallback 도 없다. */}
+      <Suspense fallback={null}>
+        <LinkResult />
+      </Suspense>
       <Sidebar />
-      {/* 홈 피드, 프로필, 저장 페이지가 이 자리에 들어간다 */}
       {children}
     </>
   );

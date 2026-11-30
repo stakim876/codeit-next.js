@@ -1,30 +1,30 @@
-// src/components/common/Sidebar.module.scss
+// ~/instagram-next/components/Sidebar.module.scss
 
 .sidebar {
-  position: fixed; // 스크롤해도 화면 왼쪽에 고정
+  position: fixed;
   left: 0;
   top: 0;
-  width: 244px; // 펼친 메뉴 너비
-  height: 100vh; // 화면 높이만큼 채움
+  width: 244px;
+  height: 100vh;
   padding: 8px 12px 20px;
   border-right: 1px solid #dbdbdb;
   background-color: #fff;
   display: flex;
-  flex-direction: column; // 로고 아래 메뉴를 세로로 쌓음
-  z-index: 100; // 본문보다 위에 둠
-  transition: width 0.3s ease; // 너비가 바뀔 때 0.3초 동안 전환
+  flex-direction: column;
+  z-index: 100;
+  transition: width 0.3s ease;
 }
 
 .collapsed {
-  width: 72px; // 접으면 아이콘만 남을 너비
+  width: 72px;
   padding: 8px 12px;
 
   .logo svg {
-    display: none; // 글자 로고를 숨김
+    display: none;
   }
 
   .menuText {
-    display: none; // 메뉴 글자를 숨김
+    display: none;
   }
 
   .logoContainer {
@@ -64,12 +64,12 @@
 .menuContainer {
   flex: 1;
   display: flex;
-  flex-direction: column; // 홈, 프로필을 세로로 쌓음
+  flex-direction: column;
   gap: 6px;
 }
 
 .menuItem {
-  display: flex; // 아이콘과 글자를 가로로 둠
+  display: flex;
   align-items: center;
   gap: 16px;
   padding: 12px;
@@ -84,7 +84,7 @@
   }
 
   &:global(.active) {
-    font-weight: bold; // 현재 페이지 메뉴를 굵게
+    font-weight: bold;
   }
 
   svg {
@@ -124,18 +124,18 @@
 .profileImage {
   width: 24px;
   height: 24px;
-  border-radius: 50%; // 메뉴의 프로필을 원으로
+  border-radius: 50%;
   overflow: hidden;
 
   img {
     width: 100%;
     height: 100%;
-    object-fit: cover; // 원 안을 사진으로 채움
+    object-fit: cover;
   }
 }
 
 .bottomMenu {
-  margin-top: auto; // 아래 메뉴를 사이드바 맨 밑으로 밈
+  margin-top: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -146,7 +146,7 @@
 }
 
 button.menuItem {
-  width: 100%; // 버튼으로 만든 메뉴도 칸 너비를 채움
+  width: 100%;
   border: none;
   background: none;
   font-family: inherit;
@@ -154,7 +154,7 @@ button.menuItem {
 }
 
 .moreMenu {
-  position: absolute; // 더보기 버튼 위에 겹쳐 띄움
+  position: absolute;
   bottom: 100%;
   left: -12px;
   width: 280px;
@@ -199,16 +199,16 @@ button.menuItem {
 
 @media (max-width: 1263px) {
   .sidebar {
-    width: 72px; // 화면이 좁으면 아이콘만 남김
+    width: 72px;
     padding: 8px 12px;
   }
 
   .logo svg {
-    display: none; // 글자 로고를 숨김
+    display: none;
   }
 
   .menuText {
-    display: none; // 글자를 숨겨 아이콘만 보이게
+    display: none;
   }
 
   .logoContainer {
