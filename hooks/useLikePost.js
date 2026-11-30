@@ -3,7 +3,7 @@
   핵심: likePost와 unlikePost에는 글 번호만 넘긴다. 사람 번호는 캐시 키에만 쓴다. 피드 목록과 게시물 하나 캐시를 같이 바꾼다.
   이유: 누가 눌렀는지는 서버가 로그인 정보로 정한다. 서버 답을 기다리면 하트가 늦게 움직인다.
   실행: liked가 true면 PUT /likes/me, false면 DELETE다. 캐시 키는 ['posts', userId]와 ['post', postId, userId]다. 요청 전에 두 쿼리를 멈추고, 실패하면 저장해 둔 캐시로 되돌린다. 받아 둔 목록이 없으면 그 캐시는 바꾸지 않는다.
-  활용: 하트 버튼과 사진 두 번 누르기가 같은 좋아요 요청을 쓸 때 쓴다.
+  활용: 하트 버튼, 사진 두 번 누르기, 글 수정이 같은 캐시 바꾸기 함수를 쓸 때 쓴다.
 */
 
 // ~/instagram-next/hooks/useLikePost.js
@@ -18,7 +18,8 @@ function changeLike({ postId, liked }) {
 // 피드 목록 — 받아 둔 페이지들을 돌며 게시물 하나만 바꾼 새 데이터를 만든다.
 // change 는 그 게시물을 받아 바꿀 필드만 돌려주는 함수다.
 // 피드를 거치지 않고 상세 주소로 바로 들어왔으면 받아 둔 목록이 없다(undefined) — 그때는 바꾸지 않는다.
-function changePost(data, postId, change) {
+// 글 고치기(useUpdatePost)도 이 함수로 바꾼다.
+export function changePost(data, postId, change) {
   if (data === undefined) return data;
 
   return {
@@ -31,7 +32,7 @@ function changePost(data, postId, change) {
 }
 
 // 상세 화면 — 받아 둔 게시물 하나를 바꾼 새 객체를 만든다. 받아 둔 게시물이 없으면 바꾸지 않는다.
-function changeDetail(post, change) {
+export function changeDetail(post, change) {
   if (post === undefined) return post;
 
   return { ...post, ...change(post) };

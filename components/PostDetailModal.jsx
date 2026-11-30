@@ -1,14 +1,15 @@
 /*
-  복습: 피드 위에 게시물 하나를 모달로 그리기
-  핵심: 데이터는 usePost로 받고, 닫기는 router.back()이다.
-  이유: 모달을 연 주소가 피드다. 뒤로 가면 피드로 돌아오면서 가로챈 모달이 사라진다.
-  실행: 받기 전에는 그리지 않는다. ✕나 바깥을 누르면 뒤로 간다. 하트와 사진 두 번 누르기는 useLikePost다.
-  활용: 피드에서 /p/번호로 들어왔을 때 상세를 덮어 그릴 때 쓴다.
+  복습: 피드 위에 게시물 하나를 모달로 그리고, … 메뉴를 붙이기
+  핵심: 데이터는 usePost로 받고, 닫기는 router.back()이다. … 는 메뉴를 연다. 404면 그리지 않는다.
+  이유: 모달을 연 주소가 피드다. 뒤로 가면 피드로 돌아오면서 가로챈 모달이 사라진다. 메뉴를 모달 안에 두면 닫기 버튼이 메뉴보다 위에 보인다.
+  실행: 받기 전이나 지운 글이면 아무것도 없다. ✕, 바깥, 삭제가 끝나면 뒤로 간다. 하트와 사진 두 번 누르기는 useLikePost다.
+  활용: 피드에서 /p/번호로 들어왔을 때 상세를 덮어 그리고 글을 고치거나 지울 때 쓴다.
 */
 
 // ~/instagram-next/components/PostDetailModal.jsx
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaTimes } from "react-icons/fa";
 import styles from "./PostDetailModal.module.scss";
@@ -17,6 +18,8 @@ import PostHeader from "./PostHeader.jsx";
 import PostComments from "./PostComments.jsx";
 import PostActions from "./PostActions.jsx";
 import CommentForm from "./CommentForm.jsx";
+import PostOptions from "./PostOptions.jsx";
+import { ApiError } from "@/services/api.js";
 import { usePost } from "@/hooks/usePost.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useLikePost } from "@/hooks/useLikePost.js";
@@ -25,11 +28,15 @@ import { useLikePost } from "@/hooks/useLikePost.js";
 const PostDetailModal = ({ postId }) => {
   const router = useRouter();
   const { data: me } = useMe();
-  const { data: post } = usePost(postId);
+  const { data: post, error } = usePost(postId);
   const { mutate, isPending } = useLikePost(me?.id);
+  const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
-  // 받기 전에는 아무것도 그리지 않는다.
-  if (post === undefined) return null;
+  // 다른 탭에서 지운 게시물이면 다시 받을 때 404 가 온다 — 앞에 받아 둔 게시물이 남아 있어도 그리지 않는다.
+  const isDeleted = error instanceof ApiError && error.status === 404;
+
+  // 받기 전이나 지운 게시물이면 아무것도 그리지 않는다.
+  if (post === undefined || isDeleted) return null;
 
   // ✕ 나 바깥을 누르면 한 칸 뒤로 간다 — 모달을 연 주소(피드)로 돌아가면서 모달이 닫힌다.
   const closeModal = () => router.back();
@@ -42,44 +49,56 @@ const PostDetailModal = ({ postId }) => {
     mutate({ postId: post.id, liked: true });
   };
 
+  // 메뉴는 모달 상자 «바깥» 에 그린다 — 안에 두면 모달의 ✕ 버튼이 메뉴의 어두운 바탕보다 위에 보인다.
   return (
-    <div className={styles.modalOverlay}>
-      <div className={styles.modalBackdrop} onClick={closeModal}></div>
-      <button className={styles.closeButton} onClick={closeModal}>
-        <FaTimes />
-      </button>
+    <>
+      <div className={styles.modalOverlay}>
+        <div className={styles.modalBackdrop} onClick={closeModal}></div>
+        <button className={styles.closeButton} onClick={closeModal}>
+          <FaTimes />
+        </button>
 
-      <div className={styles.modalContent}>
-        <div className={styles.modalCarouselContainer}>
-          <Carousel
-            imageUrls={post.imageUrls}
-            alt={post.postAlt}
-            isFirst
-            onImageDoubleClick={likeByDoubleClick}
-          />
-        </div>
+        <div className={styles.modalContent}>
+          <div className={styles.modalCarouselContainer}>
+            <Carousel
+              imageUrls={post.imageUrls}
+              alt={post.postAlt}
+              isFirst
+              onImageDoubleClick={likeByDoubleClick}
+            />
+          </div>
 
-        <div className={styles.modalSidebar}>
-          <PostHeader username={post.username} profileImage={post.profileImage} />
-          <PostComments
-            username={post.username}
-            profileImage={post.profileImage}
-            content={post.content}
-            createdAt={post.createdAt}
-          />
-          <PostActions
-            likeCount={post.likeCount}
-            liked={post.liked}
-            isPending={isPending}
-            onToggleLike={toggleLike}
-          />
-          {/* 댓글 입력창 */}
-          <div className={styles.comment}>
-            <CommentForm postId={post.id} />
+          <div className={styles.modalSidebar}>
+            <PostHeader
+              username={post.username}
+              profileImage={post.profileImage}
+              onOpenOptions={() => setIsOptionsOpen(true)}
+            />
+            <PostComments
+              username={post.username}
+              profileImage={post.profileImage}
+              content={post.content}
+              createdAt={post.createdAt}
+            />
+            <PostActions
+              likeCount={post.likeCount}
+              liked={post.liked}
+              isPending={isPending}
+              onToggleLike={toggleLike}
+            />
+            {/* 댓글 입력창 */}
+            <div className={styles.comment}>
+              <CommentForm postId={post.id} />
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* 지우면 모달을 닫는다 — 한 칸 뒤(피드)로 가면 뒤의 피드에서는 이미 그 카드가 빠져 있다. */}
+      {isOptionsOpen && (
+        <PostOptions post={post} onClose={() => setIsOptionsOpen(false)} onDeleted={closeModal} />
+      )}
+    </>
   );
 };
 

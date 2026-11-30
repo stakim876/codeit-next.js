@@ -2,7 +2,7 @@
   복습: 피드 카드의 댓글 버튼과 «댓글 N개 보기»를 상세로 연결하기
   핵심: onOpenDetail을 액션 줄과 댓글 보기 버튼에 그대로 넘긴다.
   이유: 주소로 가는 일은 목록이 정한다. 카드는 버튼만 눌러 준다.
-  실행: 말풍선과 댓글 개수 버튼이 onOpenDetail을 호출한다.
+  실행: 말풍선과 댓글 개수 버튼이 onOpenDetail을 호출한다. … 버튼은 onOpenOptions를 헤더로 넘긴다.
   활용: 피드에서는 /p/번호로 가고, 이미 그 주소인 카드는 이 함수를 넘기지 않을 때 쓴다.
 */
 
@@ -31,6 +31,7 @@ const FeedItem = ({
   isFirst,
   viewerId,
   onOpenDetail,
+  onOpenOptions,
 }) => {
   const { mutate, isPending } = useLikePost(viewerId);
   const toggleLike = () => mutate({ postId, liked: !liked });
@@ -47,6 +48,7 @@ const FeedItem = ({
         postId={postId}
         username={username}
         profileImage={profileImage}
+        onOpenOptions={onOpenOptions}
       />
 
       <div className={styles.imageContainer}>

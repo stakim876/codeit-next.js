@@ -3,7 +3,7 @@
   핵심: 왼쪽은 Carousel 미리보기, 오른쪽은 로그인한 사람과 글이다. 글은 2,200자에서 잘린다.
   이유: 두 번 누르기 하트는 피드용이다. 이 미리보기는 onImageDoubleClick을 넘기지 않아 하트가 뜨지 않는다.
   실행: useMe의 사진과 아이디를 보여 준다. 사진이 없으면 /default-profile.svg다. textarea 값이 2,200을 넘으면 slice로 잘라 onContentChange에 넘긴다.
-  활용: 만들기 단계 2에서 사진과 글을 같이 보여줄 때 쓴다.
+  활용: 만들기 단계 2와 정보 수정에서 사진과 글을 같이 보여줄 때 쓴다.
 */
 
 // ~/instagram-next/components/CreateFeedWrite.jsx
@@ -16,7 +16,8 @@ import { useMe } from "@/hooks/useMe.js";
 const MAX_CONTENT_LENGTH = 2200;
 
 // 만들기 모달의 단계 2 — 왼쪽은 고른 사진들, 오른쪽은 글쓴이와 글 입력칸.
-const CreateFeedWrite = ({ previewUrls, content, onContentChange }) => {
+// 정보 수정 화면은 왼쪽에 게시물의 지금 사진을 보여 주므로 사진의 대체 텍스트(imageAlt)를 따로 받는다.
+const CreateFeedWrite = ({ previewUrls, content, onContentChange, imageAlt = "고른 사진 미리보기" }) => {
   const { data: me } = useMe();
 
   // 2,200자를 넘게 붙여 넣으면 넘친 만큼 잘라서 넘긴다.
@@ -28,7 +29,7 @@ const CreateFeedWrite = ({ previewUrls, content, onContentChange }) => {
     <div className={styles.writeContainer}>
       <div className={styles.writeLayout}>
         <div className={styles.previewArea}>
-          <Carousel imageUrls={previewUrls} alt="고른 사진 미리보기" />
+          <Carousel imageUrls={previewUrls} alt={imageAlt} />
         </div>
 
         <div className={styles.writeArea}>
