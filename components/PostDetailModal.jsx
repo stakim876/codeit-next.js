@@ -2,7 +2,7 @@
   복습: 피드 위에 게시물 하나를 모달로 그리고, … 메뉴를 붙이기
   핵심: 데이터는 usePost로 받고, 닫기는 router.back()이다. … 는 메뉴를 연다. 404면 그리지 않는다.
   이유: 모달을 연 주소가 피드다. 뒤로 가면 피드로 돌아오면서 가로챈 모달이 사라진다. 메뉴를 모달 안에 두면 닫기 버튼이 메뉴보다 위에 보인다.
-  실행: 받기 전이나 지운 글이면 아무것도 없다. ✕, 바깥, 삭제가 끝나면 뒤로 간다. 하트와 사진 두 번 누르기는 useLikePost다.
+  실행: 받기 전이나 지운 글이면 아무것도 없다. ✕, 바깥, 삭제가 끝나면 뒤로 간다. 하트와 사진 두 번 누르기는 useLikePost다. PostComments에는 post.id를 넘긴다.
   활용: 피드에서 /p/번호로 들어왔을 때 상세를 덮어 그리고 글을 고치거나 지울 때 쓴다.
 */
 
@@ -75,6 +75,7 @@ const PostDetailModal = ({ postId }) => {
               onOpenOptions={() => setIsOptionsOpen(true)}
             />
             <PostComments
+              postId={post.id}
               username={post.username}
               profileImage={post.profileImage}
               content={post.content}
