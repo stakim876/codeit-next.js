@@ -2,7 +2,7 @@
   복습: Access 토큰이 만료되면 새 토큰을 받고 원래 요청을 한 번 다시 보내기
   핵심: TOKEN_EXPIRED면 POST /auth/reissue를 한 번만 보내고, 기다리던 요청은 그 결과를 같이 쓴 뒤 원래 요청을 한 번 다시 보낸다. 파일은 FormData 그대로 보낸다.
   이유: 같은 Refresh 토큰을 두 번 쓰면 서버가 이미 쓴 토큰으로 보고 로그인 기록을 지운다. 파일에 JSON 헤더를 붙이면 서버가 사진으로 읽지 못한다.
-  실행: 실패 코드가 TOKEN_EXPIRED이고 retried가 아니면 reissue를 기다린다. body가 FormData면 Content-Type을 적지 않는다. 게시물 만들기는 POST /posts, 사진 올리기는 필드 이름 images로 POST /uploads다. 게시물 하나는 GET /posts/번호다. 글 수정은 PATCH /posts/번호, 삭제는 DELETE /posts/번호다. 댓글 목록은 GET /posts/번호/comments, 달기는 POST /posts/번호/comments, 삭제는 DELETE /posts/번호/comments/댓글번호다.
+  실행: 실패 코드가 TOKEN_EXPIRED이고 retried가 아니면 reissue를 기다린다. body가 FormData면 Content-Type을 적지 않는다. 게시물 만들기는 POST /posts, 사진 올리기는 필드 이름 images로 POST /uploads다. 게시물 하나는 GET /posts/번호다. 글 수정은 PATCH /posts/번호, 삭제는 DELETE /posts/번호다. 댓글 목록은 GET /posts/번호/comments, 답글 목록은 GET /posts/번호/comments/원댓글번호/replies다. 달기는 POST /posts/번호/comments이고 parentId가 있으면 답글이다. 삭제는 DELETE /posts/번호/comments/댓글번호다.
   활용: 피드, 하트, 검색, 계정 연결, 사진 게시가 토큰 기한 때문에 끊기지 않게 할 때 쓴다.
 */
 
@@ -92,8 +92,10 @@ export const postApi = {
 
 export const commentApi = {
   getPage: (postId, params) => request(`/posts/${postId}/comments`, { params }),
-  create: (postId, content) => request(`/posts/${postId}/comments`, { method: "POST", body: { content } }),
-  remove: (postId, commentId) => request(`/posts/${postId}/comments/${commentId}`, { method: "DELETE" }),
+  getReplies: (postId, commentId, params) => request(`/posts/${postId}/comments/${commentId}/replies`, { params }),
+  // parentId 를 주면 그 원댓글에 다는 답글이다. 원댓글을 달 때는 parentId 가 undefined 라 JSON 에 실리지 않는다.
+  create: (postId, content, parentId) => request(`/posts/${postId}/comments`, { method: "POST", body: { content, parentId } }),
+  remove: (postId, commentId) => request(`/posts/${postId}/comments/${commentId}`,{ method: "DELETE" }),
 };
 
 export const memberApi = {

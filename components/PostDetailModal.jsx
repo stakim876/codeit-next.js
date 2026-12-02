@@ -1,9 +1,9 @@
 /*
-  복습: 게시물 상세에서 댓글을 지울지 묻고 지우기
-  핵심: «삭제»는 확인만 연다. 확인의 «삭제»가 useDeleteComment를 부른다. 성공하면 확인을 닫고, 실패하면 알림을 띄우고 확인은 남긴다.
-  이유: 지운 댓글은 되돌릴 수 없다. 확인창은 모달 상자 밖에 그려야 ✕ 버튼에 가리지 않는다.
-  실행: PostComments가 onDeleteComment로 그 댓글을 넘긴다. DeleteConfirm 제목은 «댓글을 삭제하시겠어요?»다. 취소는 onCancel로 확인만 닫는다.
-  활용: /p/번호 모달에서 댓글을 달고 지울 때 쓴다.
+  복습: 게시물 상세에서 댓글이나 답글을 지울지 묻고 지우기
+  핵심: «삭제»는 확인만 연다. 확인의 «삭제»가 useDeleteComment에 postId, commentId, parentId를 넘긴다. 성공하면 확인을 닫고, 실패하면 알림을 띄우고 확인은 남긴다.
+  이유: 답글이면 parentId가 원댓글 번호다. 원댓글이면 parentId가 없다. 어느 목록에서 뺄지가 이 값으로 갈린다.
+  실행: PostComments가 onDeleteComment로 그 댓글을 넘긴다. 답글은 parentId가 이미 들어 있다. DeleteConfirm 제목은 «댓글을 삭제하시겠어요?»다.
+  활용: /p/번호 모달에서 댓글과 답글을 지울 때 쓴다.
 */
 
 // ~/instagram-next/components/PostDetailModal.jsx
@@ -53,7 +53,7 @@ const PostDetailModal = ({ postId }) => {
   // 지우기 확인에서 «삭제» 를 누르면 부른다. 지웠으면 확인을 닫는다. 실패하면 알림을 띄우고 확인은 그대로 둔다.
   const handleDeleteComment = () => {
     deleteComment(
-      { postId: post.id, commentId: commentToDelete.id },
+      { postId: post.id, commentId: commentToDelete.id, parentId: commentToDelete.parentId },
       {
         onSuccess: () => setCommentToDelete(null),
         onError: (error) => {

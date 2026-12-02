@@ -1,20 +1,19 @@
 /*
-  복습: 게시물 글 아래에 댓글을 20개씩 이어서 보여 주기
-  핵심: useComments가 댓글을 받고, 다음 페이지가 있으면 + 버튼으로 이어 붙인다.
-  이유: 댓글을 한 번에 다 받으면 긴 글에서 첫 화면이 느려진다. 받는 중에 버튼을 막아야 같은 커서로 두 번 보내지 않는다.
-  실행: 받는 중이면 스켈레톤 4줄, 실패면 오류 문장, 없으면 «댓글이 없습니다.», 있으면 작성자와 내용과 시각을 그린다. hasNextPage면 «댓글 더 보기»를 누르고, isFetchingNextPage면 버튼을 막는다. 내 댓글이거나 내 글의 댓글이면 «삭제»를 누르고 onDeleteComment에 그 댓글을 넘긴다.
-  활용: 게시물 상세의 옆면에서 글과 댓글을 함께 볼 때 쓴다.
+  복습: 게시물 글 아래에 원댓글을 20개씩 보여주고 답글 입력창은 하나만 열기
+  핵심: useComments가 원댓글을 받고, 각 줄은 RootComment가 그린다. 답글 입력창은 replyTo 하나로만 연다.
+  이유: 답글 받기와 답글 입력은 원댓글마다 따로다. 목록이 그 상태를 가지면 줄마다 Hook을 부를 수 없다.
+  실행: 받는 중이면 스켈레톤 4줄, 실패면 오류 문장, 없으면 «댓글이 없습니다.»다. «답글 달기»는 replyTo에 원댓글 번호와 이름을 넣는다. 그 원댓글에만 replyUsername을 넘긴다.
+  활용: 게시물 상세의 옆면에서 글, 원댓글, 답글을 함께 볼 때 쓴다.
 */
 
 // ~/instagram-next/components/PostComments.jsx
+import { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import styles from "./PostDetailModal.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
 import { useComments } from "@/hooks/useComments.js";
-
-// 프로필 사진이 없는 사람에게 보여 줄 사진 — 게시물 글 줄과 댓글 줄이 함께 쓴다.
-const DEFAULT_PROFILE_IMAGE = "https://picsum.photos/seed/default/40/40";
+import RootComment, { DEFAULT_PROFILE_IMAGE} from "./RootComment.jsx";
 
 // 맨 위에 게시물 글 한 줄, 그 아래에 댓글 목록을 그린다.
 // authorId 는 게시물을 쓴 사람이고 viewerId 는 지금 보는 사람이다. 둘을 보고 줄마다 «삭제» 를 보일지 정한다.
@@ -30,6 +29,8 @@ const PostComments = ({
   onDeleteComment,
 }) => {
   const router = useRouter();
+  // 답글 입력창을 연 원댓글의 번호와 입력창에 채울 이름이다. 입력창은 한 번에 하나만 연다.
+  const [replyTo, setReplyTo] = useState(null);
   const { data, isPending, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useComments(postId);
 
   // 받은 페이지들의 댓글을 차례대로 이어 붙인다 — 피드가 게시물을 이어 붙이는 것과 같다.
@@ -37,6 +38,9 @@ const PostComments = ({
 
   // 내 댓글이거나 내 게시물에 달린 댓글이면 지울 수 있다. 서버도 같은 규칙으로 확인한다.
   const canDelete = (comment) => comment.authorId === viewerId || authorId === viewerId;
+
+  // «답글 달기» 를 누르면 그 원댓글 아래에 입력창을 연다. target 은 누른 줄의 댓글이고 rootId 는 그 줄이 속한 원 댓글이다.
+  const startReply = (target, rootId) => setReplyTo({ rootId, username: target.username });
 
   // 사진이나 사용자 이름을 누르면 그 사람의 프로필로 간다.
   const handleUserClick = (name) => router.push(`/${name}`);
@@ -88,38 +92,21 @@ const PostComments = ({
           </div>
         ) : (
           comments.map((comment) => (
-            <div key={comment.id} className={styles.commentItem}>
-              <div className={styles.postProfileImage} onClick={() => handleUserClick(comment.username)} style={{ cursor: "pointer" }}>
-                <Image
-                  src={comment.profileImage ?? DEFAULT_PROFILE_IMAGE}
-                  alt="Profile"
-                  width={36}
-                  height={36}
-                />
-              </div>
-              <div className={styles.commentContent}>
-                <div>
-                  <span className={styles.postUsername} onClick={() => handleUserClick(comment.username)}>
-                    {comment.username}
-                  </span>
-                  <span className={styles.postCaption}>{comment.content}</span>
-                </div>
-                <div className={styles.commentTimeAndReply}>
-                  <div className={styles.postTime}>{timeAgo(comment.createdAt)}</div>
-                  {comment.likeCount > 0 && (
-                    <div className={styles.commentLikes}>좋아요 {comment.likeCount.toLocaleString()}개</div>
-                  )}
-                  {canDelete(comment) && (
-                    <button type="button" className={styles.replyButton} onClick={() => onDeleteComment(comment)}>
-                      삭제
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
+           <RootComment
+             key={comment.id}
+             postId={postId}
+             viewerId={viewerId}
+             comment={comment}
+             replyUsername={replyTo?.rootId === comment.id ? replyTo.username : null}
+             canDelete={canDelete}
+             onDeleteComment={onDeleteComment}
+             onStartReply={startReply}
+             onReplied={() => setReplyTo(null)}
+             onUserClick={handleUserClick}
+            />
           ))
-        )}
-
+        )}      
+                  
         {/* 다음 페이지가 있으면 + 버튼 ㅡ 받는 동안은 눌러도 다시 보내지 않는다. */}
         {hasNextPage && (
           <div className={styles.loadMoreContainer}>

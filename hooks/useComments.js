@@ -1,9 +1,9 @@
 /*
-  복습: 게시물 하나의 댓글을 다음 페이지까지 받기
-  핵심: useInfiniteQuery로 GET /posts/번호/comments를 20개씩 받는다. 다음 커서는 서버가 준 nextCursor다.
-  이유: 보는 사람에 따라 달라지는 값이 댓글 응답에 없어서 키에 사용자 번호를 넣지 않는다. 404는 다시 보내도 같다.
-  실행: queryKey는 ['comments', postId]다. 첫 페이지는 커서가 없고, getNextPageParam이 nextCursor를 다음 요청에 싣는다. retry는 retryOnServerError다.
-  활용: PostComments가 목록과 «댓글 더 보기» 버튼에 이 결과를 쓸 때 쓴다.
+  복습: 게시물 하나의 댓글을 다음 페이지까지 받고, 원댓글 한 줄만 고치기
+  핵심: useInfiniteQuery로 GET /posts/번호/comments를 20개씩 받는다. changeComment는 그 목록에서 댓글 번호가 같은 줄만 바꾼다.
+  이유: 답글을 달거나 지울 때 목록을 다시 받으면 이미 받아 둔 페이지가 처음부터 다시 그려진다. 원댓글 줄의 replyCount만 바꾸면 된다.
+  실행: queryKey는 ['comments', postId]다. changeComment(data, commentId, change)는 pages 안의 items에서 그 댓글만 change 결과로 덮는다.
+  활용: PostComments의 더 보기와, 답글 수 갱신에 쓴다.
 */
 
 // ~/instagram-next/hooks/useComments.js
@@ -12,6 +12,20 @@ import { commentApi } from "@/services/api.js";
 import { retryOnServerError } from "@/hooks/useMe.js";
 
 const PER_PAGE = 20;
+
+// 받아 둔 댓글 페이지들에서 그 댓글 하나를 바꾼 새 데이터를 만든다. 받아 둔 목록이 없으면 그대로 둔다.
+// 피드의 changePost 와 같은 꼴이다. 답글을 달거나 지울 때 원댓글 줄의 replyCount 를 바꾸는 데 쓴다.
+export function changeComment(data, commentId, change) {
+  if (data === undefined) return data;
+
+  return {
+    ...data,
+    pages: data.pages.map((page) => ({
+      ...page,
+      items: page.items.map((comment) => (comment.id === commentId ? { ...comment, ...change(comment) } : comment)),
+    })),
+  };
+}
 
 function getCommentPage(postId, pageParam) {
   const params = { limit: PER_PAGE };

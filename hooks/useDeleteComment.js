@@ -1,15 +1,16 @@
 /*
-  복습: 지운 댓글을 목록에서 빼고 댓글 수를 맞추기
-  핵심: DELETE가 성공하면 그 댓글만 빼고, 서버가 센 commentCount로 피드와 상세를 같이 바꾼다. 404면 이미 지운 것으로 보고 두 캐시를 다시 받는다.
-  이유: 다른 탭에서 먼저 지웠으면 지금 댓글 수를 응답으로 알 수 없다.
-  실행: commentApi.remove가 404면 null을 돌려준다. null이면 ["posts", userId]와 ["post", postId, userId]를 invalidate한다. 그 밖에는 setQueryData로 commentCount를 넣는다.
-  활용: 댓글 삭제 확인에서 «삭제»를 눌렀을 때 쓴다.
+  복습: 지운 댓글이나 답글을 목록에서 빼고 수를 맞추기
+  핵심: parentId가 없으면 댓글 목록에서 빼고 그 답글 캐시도 버린다. 있으면 답글 목록에서 빼고 원댓글의 replyCount를 하나 내린다. 404면 피드와 상세를 다시 받는다.
+  이유: 원댓글을 지우면 서버가 그 답글도 함께 지운다. 답글만 지우면 원댓글 줄의 답글 수만 바뀐다.
+  실행: 답글 키는 ['replies', postId, parentId]다. 원댓글의 답글 캐시를 버릴 때는 ['replies', postId, commentId]를 removeQueries한다. commentCount는 피드와 상세에 넣는다.
+  활용: 댓글 삭제 확인에서 «삭제»를 눌렀을 때 쓴다. 답글이면 parentId가 함께 온다.
 */
 
 // ~/instagram-next/hooks/useDeleteComment.js
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { commentApi, ApiError } from "@/services/api.js";
 import { changePost, changeDetail } from "@/hooks/useLikePost.js";
+import { changeComment } from "@/hooks/useComments.js";
 
 // 받아 둔 댓글 페이지들에서 그 댓글만 뺀 새 데이터를 만든다. 받아 둔 목록이 없으면 그대로 둔다.
 function removeFromPages(data, commentId) {
@@ -36,24 +37,35 @@ async function removeComment({ postId, commentId }) {
 
 // 쓴 사람이나 게시물 주인인지는 서버가 로그인 정보로 확인한다.
 // userId 는 지금 보는 사람이다. 피드 목록과 상세 화면의 캐시 키를 맞추는 데만 쓴다.
+// 답글을 지울 때는 parentId 에 원댓글 번호를 넣는다. 원댓글을 지울 때는 parentId 가 undefined 다.
 export function useDeleteComment(userId) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: removeComment,
-    onSuccess: async (result, { postId, commentId }) => {
-      // 받아 둔 목록에서 그 댓글을 뺀다.
-      queryClient.setQueryData(["comments", postId], (data) => removeFromPages(data, commentId));
+    onSuccess: async (result, { postId, commentId, parentId }) => {
+      if (parentId === undefined) {
+        // 받아 둔 목록에서 그 댓글을 뺀다.
+        queryClient.setQueryData(["comments", postId], (data) => removeFromPages(data, commentId));
+        // 서버는 원댓글을 지울 때 그 답글도 함께 지운다. 받아 둔 그 원댓글의 답글 목록도 버린다.
+        queryClient.removeQueries({ queryKey: ["replies", postId, commentId] });
+      } else {
+        // 답글이면 그 원댓글의 답글 목록에서 빼고 원댓글 줄의 답글 수를 하나 내린다.
+        queryClient.setQueryData(["replies", postId, parentId], (data) => removeFromPages(data, commentId));
+        queryClient.setQueryData(["comments", postId], (data) =>
+          changeComment(data, parentId, (root) => ({ replyCount: root.replyCount - 1 })),
+        );
+      }
 
       // 이미 지워져 있었으면 지금 댓글 수를 모른다. 두 캐시를 서버에서 다시 받는다.
       if (result === null) {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: ["posts", userId] }),
-          queryClient.invalidateQueries({ queryKey: ["post", postId, userId] }),
+          queryClient.invalidateQueries({ queryKey: ["post", postId, userId] }),  
         ]);
         return;
-      }
-
+    }
+    
       // 지웠으면 서버가 센 commentCount 로 두 캐시의 그 게시물을 바꾼다.
       const { commentCount } = result;
       queryClient.setQueryData(["posts", userId], (data) => changePost(data, postId, () => ({ commentCount })));
