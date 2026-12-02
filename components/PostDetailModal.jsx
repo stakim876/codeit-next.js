@@ -1,9 +1,9 @@
 /*
-  복습: 피드 위에 게시물 하나를 모달로 그리고, … 메뉴를 붙이기
-  핵심: 데이터는 usePost로 받고, 닫기는 router.back()이다. … 는 메뉴를 연다. 404면 그리지 않는다.
-  이유: 모달을 연 주소가 피드다. 뒤로 가면 피드로 돌아오면서 가로챈 모달이 사라진다. 메뉴를 모달 안에 두면 닫기 버튼이 메뉴보다 위에 보인다.
-  실행: 받기 전이나 지운 글이면 아무것도 없다. ✕, 바깥, 삭제가 끝나면 뒤로 간다. 하트와 사진 두 번 누르기는 useLikePost다. PostComments에는 post.id를 넘긴다.
-  활용: 피드에서 /p/번호로 들어왔을 때 상세를 덮어 그리고 글을 고치거나 지울 때 쓴다.
+  복습: 게시물 상세에서 댓글을 지울지 묻고 지우기
+  핵심: «삭제»는 확인만 연다. 확인의 «삭제»가 useDeleteComment를 부른다. 성공하면 확인을 닫고, 실패하면 알림을 띄우고 확인은 남긴다.
+  이유: 지운 댓글은 되돌릴 수 없다. 확인창은 모달 상자 밖에 그려야 ✕ 버튼에 가리지 않는다.
+  실행: PostComments가 onDeleteComment로 그 댓글을 넘긴다. DeleteConfirm 제목은 «댓글을 삭제하시겠어요?»다. 취소는 onCancel로 확인만 닫는다.
+  활용: /p/번호 모달에서 댓글을 달고 지울 때 쓴다.
 */
 
 // ~/instagram-next/components/PostDetailModal.jsx
@@ -19,10 +19,13 @@ import PostComments from "./PostComments.jsx";
 import PostActions from "./PostActions.jsx";
 import CommentForm from "./CommentForm.jsx";
 import PostOptions from "./PostOptions.jsx";
+import DeleteConfirm from "./DeleteConfirm.jsx";
 import { ApiError } from "@/services/api.js";
 import { usePost } from "@/hooks/usePost.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useLikePost } from "@/hooks/useLikePost.js";
+import { useDeleteComment } from "@/hooks/useDeleteComment.js";
+import { useUiStore } from "@/stores/useUiStore.js";
 
 // 피드 위에 띄우는 게시물 하나 — 데이터는 페이지(PostCard)와 같은 usePost 로 받는다.
 const PostDetailModal = ({ postId }) => {
@@ -31,6 +34,10 @@ const PostDetailModal = ({ postId }) => {
   const { data: post, error } = usePost(postId);
   const { mutate, isPending } = useLikePost(me?.id);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  // 지울지 묻고 있는 댓글이다. 묻고 있지 않으면 null 이다.
+  const [commentToDelete, setCommentToDelete] = useState(null);
+  const { mutate: deleteComment, isPending: isDeletingComment } = useDeleteComment(me?.id);
+  const showToast = useUiStore((state) => state.showToast);
 
   // 다른 탭에서 지운 게시물이면 다시 받을 때 404 가 온다 — 앞에 받아 둔 게시물이 남아 있어도 그리지 않는다.
   const isDeleted = error instanceof ApiError && error.status === 404;
@@ -42,6 +49,19 @@ const PostDetailModal = ({ postId }) => {
   const closeModal = () => router.back();
 
   const toggleLike = () => mutate({ postId: post.id, liked: !post.liked });
+
+  // 지우기 확인에서 «삭제» 를 누르면 부른다. 지웠으면 확인을 닫는다. 실패하면 알림을 띄우고 확인은 그대로 둔다.
+  const handleDeleteComment = () => {
+    deleteComment(
+      { postId: post.id, commentId: commentToDelete.id },
+      {
+        onSuccess: () => setCommentToDelete(null),
+        onError: (error) => {
+          showToast(error instanceof ApiError ? error.message : "댓글을 삭제하지 못했어요. 다시 시도해 주세요.", "error");
+        },
+      },
+    );
+  };
 
   // 사진을 두 번 누르는 것은 «누르기» 만 한다 — 피드 카드와 같다.
   const likeByDoubleClick = () => {
@@ -76,10 +96,13 @@ const PostDetailModal = ({ postId }) => {
             />
             <PostComments
               postId={post.id}
+              authorId={post.authorId}
+              viewerId={me?.id}
               username={post.username}
               profileImage={post.profileImage}
               content={post.content}
               createdAt={post.createdAt}
+              onDeleteComment={setCommentToDelete}
             />
             <PostActions
               likeCount={post.likeCount}
@@ -89,15 +112,26 @@ const PostDetailModal = ({ postId }) => {
             />
             {/* 댓글 입력창 */}
             <div className={styles.comment}>
-              <CommentForm postId={post.id} />
+              <CommentForm postId={post.id} viewerId={me?.id} />
             </div>
           </div>
         </div>
       </div>
-
-      {/* 지우면 모달을 닫는다 — 한 칸 뒤(피드)로 가면 뒤의 피드에서는 이미 그 카드가 빠져 있다. */}
+        
+      {/* 지우면 모달을 닫는다 ㅡ 한 칸 뒤(피드)로 가면 뒤의 피드에서는 이미 그 카드가 빠져 있다. */}
       {isOptionsOpen && (
         <PostOptions post={post} onClose={() => setIsOptionsOpen(false)} onDeleted={closeModal} />
+      )}  
+
+      {/* 댓글 지우기 확인도 메뉴처럼 모달 상자 바깥에 그린다. */}
+      {commentToDelete && (
+        <DeleteConfirm
+          title="댓글을 삭제하시겠어요?"
+          message="삭제한 댓글은 되돌릴 수 없습니다."
+          isDeleting={isDeletingComment}
+          onConfirm={handleDeleteComment}
+          onCancel={() => setCommentToDelete(null)}
+        />  
       )}
     </>
   );

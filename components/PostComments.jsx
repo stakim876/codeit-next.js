@@ -2,7 +2,7 @@
   복습: 게시물 글 아래에 댓글을 20개씩 이어서 보여 주기
   핵심: useComments가 댓글을 받고, 다음 페이지가 있으면 + 버튼으로 이어 붙인다.
   이유: 댓글을 한 번에 다 받으면 긴 글에서 첫 화면이 느려진다. 받는 중에 버튼을 막아야 같은 커서로 두 번 보내지 않는다.
-  실행: 받는 중이면 스켈레톤 4줄, 실패면 오류 문장, 없으면 «댓글이 없습니다.», 있으면 작성자와 내용과 시각을 그린다. hasNextPage면 «댓글 더 보기»를 누르고, isFetchingNextPage면 버튼을 막는다.
+  실행: 받는 중이면 스켈레톤 4줄, 실패면 오류 문장, 없으면 «댓글이 없습니다.», 있으면 작성자와 내용과 시각을 그린다. hasNextPage면 «댓글 더 보기»를 누르고, isFetchingNextPage면 버튼을 막는다. 내 댓글이거나 내 글의 댓글이면 «삭제»를 누르고 onDeleteComment에 그 댓글을 넘긴다.
   활용: 게시물 상세의 옆면에서 글과 댓글을 함께 볼 때 쓴다.
 */
 
@@ -17,18 +17,26 @@ import { useComments } from "@/hooks/useComments.js";
 const DEFAULT_PROFILE_IMAGE = "https://picsum.photos/seed/default/40/40";
 
 // 맨 위에 게시물 글 한 줄, 그 아래에 댓글 목록을 그린다.
+// authorId 는 게시물을 쓴 사람이고 viewerId 는 지금 보는 사람이다. 둘을 보고 줄마다 «삭제» 를 보일지 정한다.
+// «삭제» 를 누르면 onDeleteComment 에 그 댓글을 넘긴다. 정말 지울지는 부르는 쪽이 묻는다.
 const PostComments = ({
   postId,
+  authorId,
+  viewerId,
   username,
   profileImage = DEFAULT_PROFILE_IMAGE,
   content,
   createdAt,
+  onDeleteComment,
 }) => {
   const router = useRouter();
   const { data, isPending, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useComments(postId);
 
   // 받은 페이지들의 댓글을 차례대로 이어 붙인다 — 피드가 게시물을 이어 붙이는 것과 같다.
   const comments = data?.pages.flatMap((page) => page.items) ?? [];
+
+  // 내 댓글이거나 내 게시물에 달린 댓글이면 지울 수 있다. 서버도 같은 규칙으로 확인한다.
+  const canDelete = (comment) => comment.authorId === viewerId || authorId === viewerId;
 
   // 사진이나 사용자 이름을 누르면 그 사람의 프로필로 간다.
   const handleUserClick = (name) => router.push(`/${name}`);
@@ -100,6 +108,11 @@ const PostComments = ({
                   <div className={styles.postTime}>{timeAgo(comment.createdAt)}</div>
                   {comment.likeCount > 0 && (
                     <div className={styles.commentLikes}>좋아요 {comment.likeCount.toLocaleString()}개</div>
+                  )}
+                  {canDelete(comment) && (
+                    <button type="button" className={styles.replyButton} onClick={() => onDeleteComment(comment)}>
+                      삭제
+                    </button>
                   )}
                 </div>
               </div>
