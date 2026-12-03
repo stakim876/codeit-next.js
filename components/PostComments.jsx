@@ -2,7 +2,7 @@
   복습: 게시물 글 아래에 원댓글을 20개씩 보여주고 답글 입력창은 하나만 열기
   핵심: useComments가 원댓글을 받고, 각 줄은 RootComment가 그린다. 답글 입력창은 replyTo 하나로만 연다.
   이유: 답글 받기와 답글 입력은 원댓글마다 따로다. 목록이 그 상태를 가지면 줄마다 Hook을 부를 수 없다.
-  실행: 받는 중이면 스켈레톤 4줄, 실패면 오류 문장, 없으면 «댓글이 없습니다.»다. «답글 달기»는 replyTo에 원댓글 번호와 이름을 넣는다. 그 원댓글에만 replyUsername을 넘긴다.
+  실행: 받는 중이면 스켈레톤 4줄, 실패면 오류 문장, 없으면 «댓글이 없습니다.»다. 원글은 HashtagText로 그린다. «답글 달기»는 replyTo에 원댓글 번호와 이름을 넣는다. 그 원댓글에만 replyUsername을 넘긴다.
   활용: 게시물 상세의 옆면에서 글, 원댓글, 답글을 함께 볼 때 쓴다.
 */
 
@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import styles from "./PostDetailModal.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
+import HashtagText from "./HashtagText.jsx";
 import { useComments } from "@/hooks/useComments.js";
 import RootComment, { DEFAULT_PROFILE_IMAGE} from "./RootComment.jsx";
 
@@ -62,7 +63,9 @@ const PostComments = ({
             <span className={styles.postUsername} onClick={() => handleUserClick(username)}>
               {username}
             </span>
-            <span className={styles.postCaption}>{content}</span>
+            <span className={styles.postCaption}>
+              <HashtagText text={content} />
+            </span>
           </div>
           <div className={styles.postTime}>{timeAgo(createdAt)}</div>
         </div>

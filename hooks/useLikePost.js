@@ -1,8 +1,8 @@
 /*
   복습: 좋아요는 로그인 세션으로 보내고, 화면은 응답 전에 먼저 바꾸기
-  핵심: likePost와 unlikePost에는 글 번호만 넘긴다. 사람 번호는 캐시 키에만 쓴다. 피드 목록과 게시물 하나 캐시를 같이 바꾼다.
+  핵심: likePost와 unlikePost에는 글 번호만 넘긴다. 사람 번호는 캐시 키에만 쓴다. 피드, 상세, 해시태그 그리드의 좋아요 수를 같이 바꾼다.
   이유: 누가 눌렀는지는 서버가 로그인 정보로 정한다. 서버 답을 기다리면 하트가 늦게 움직인다.
-  실행: liked가 true면 PUT /likes/me, false면 DELETE다. 캐시 키는 ['posts', userId]와 ['post', postId, userId]다. 요청 전에 두 쿼리를 멈추고, 실패하면 저장해 둔 캐시로 되돌린다. 받아 둔 목록이 없으면 그 캐시는 바꾸지 않는다.
+  실행: liked가 true면 PUT /likes/me, false면 DELETE다. 캐시 키는 ['posts', userId]와 ['post', postId, userId]다. 성공하면 ['hashtagPosts']로 시작하는 캐시의 likeCount도 맞춘다. 그리드에는 liked가 없다.
   활용: 하트 버튼, 사진 두 번 누르기, 글 수정이 같은 캐시 바꾸기 함수를 쓸 때 쓴다.
 */
 
@@ -69,6 +69,11 @@ export function useLikePost(userId) {
     onSuccess: (result, variables) => {
       // 서버가 보낸 { liked, likeCount } 로 두 캐시의 그 게시물만 맞춘다.
       changeBoth(variables.postId, () => result);
+      // 해시태그 페이지의 그리드에도 같은 게시물이 있을 수 있다 - 키가 ["hashtagPosts"]로 시작하는 캐시를 모두 맞춘다.
+      // 그리드 칸에는 liked가 없다 - 좋아요 수만 바꾼다.
+      queryClient.setQueriesData({ queryKey: ["hashtagPosts"] }, (data) =>
+       changePost(data, variables.postId, () => ({ likeCount: result.likeCount })), 
+      );
     },
     onError: async (error, variables, onMutateResult) => {
       // 받아 두지 않았던 캐시는 undefined 라 setQueryData 가 아무것도 하지 않는다.
