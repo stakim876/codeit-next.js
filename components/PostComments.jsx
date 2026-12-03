@@ -107,7 +107,7 @@ const PostComments = ({
           ))
         )}      
                   
-        {/* 다음 페이지가 있으면 + 버튼 ㅡ 받는 동안은 눌러도 다시 보내지 않는다. */}
+        {/* 다음 페이지가 있으면 + 버튼 — 받는 동안은 눌러도 다시 보내지 않는다. */}
         {hasNextPage && (
           <div className={styles.loadMoreContainer}>
             <button type="button" className={styles.loadMoreButton} onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>

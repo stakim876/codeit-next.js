@@ -1,9 +1,9 @@
 /*
-  복습: 단 댓글과 답글을 다시 받지 않고 받아 둔 목록에 반영하기
-  핵심: parentId가 없으면 댓글 목록 끝에 붙인다. 있으면 그 원댓글의 답글 목록 끝에 붙이고 replyCount를 하나 올린다. 다음 페이지가 남았거나 받아 둔 목록이 없으면 목록은 그대로 둔다.
-  이유: 목록을 다시 받으면 이미 받아 둔 페이지가 처음부터 다시 그려진다. 답글은 게시물의 댓글 수에 세지 않는다.
-  실행: 댓글 키는 ['comments', postId], 답글 키는 ['replies', postId, parentId]다. commentCount는 ['posts', userId]와 ['post', postId, userId]에 넣는다.
-  활용: 댓글 입력창과 답글 입력창이 «게시»에 성공했을 때 쓴다.
+  복습: 단 댓글을 다시 받지 않고 받아 둔 목록과 댓글 수에 반영하기
+  핵심: POST가 돌려준 댓글을 마지막 페이지 끝에 붙인다. 다음 페이지가 남았거나 받아 둔 목록이 없으면 목록은 그대로 둔다. 댓글 수는 피드와 상세 캐시를 같이 바꾼다.
+  이유: 목록을 다시 받으면 이미 받아 둔 페이지가 처음부터 다시 그려진다. 아직 안 받은 페이지가 있으면 그 댓글은 +로 받을 때 함께 온다.
+  실행: setQueryData 키는 ["comments", postId], ["posts", userId], ["post", postId, userId]다. commentCount는 changePost와 changeDetail로 넣는다.
+  활용: 댓글 입력창이 «게시»에 성공했을 때 쓴다.
 */
 
 // ~/instagram-next/hooks/useAddComment.js
@@ -36,7 +36,7 @@ export function useAddComment(userId) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    // parentId 가 있으면 답글이다. 답글을 다는 입력창이 원댓글 번호를 넣어 보낸다.
+     // parentId 가 있으면 답글이다. 답글을 다는 입력창이 원댓글 번호를 넣어 보낸다.
     mutationFn: ({ postId, content, parentId }) => commentApi.create(postId, content, parentId),
     // 다시 받지 않고 서버가 돌려준 댓글을 받아 둔 목록에 붙인다.
     // 댓글 수는 서버가 센 commentCount 로 피드 목록과 상세 화면 두 캐시의 그 게시물을 함께 바꾼다.

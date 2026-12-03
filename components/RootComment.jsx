@@ -1,11 +1,3 @@
-/*
-  복습: 원댓글 한 줄과 그 아래 답글을 그리기
-  핵심: «답글 보기»를 누르기 전에는 useReplies를 켜지 않는다. 답글의 «답글 달기»도 이 원댓글에 단다. 답글을 지울 때는 parentId로 원댓글 번호를 넘긴다.
-  이유: useReplies는 컴포넌트 맨 위에서만 부를 수 있다. 댓글 목록의 map 안에서는 부르지 못한다.
-  실행: isOpen이 false면 받지 않는다. 남은 수는 replyCount에서 받은 답글 수를 뺀다. replyUsername이 있으면 ReplyForm을 그린다.
-  활용: PostComments가 원댓글마다 이 컴포넌트 하나를 둘 때 쓴다.
-*/
-
 // ~/instagram-next/components/RootComment.jsx
 import { useState } from "react";
 import Image from "next/image";
@@ -160,6 +152,3 @@ const RootComment = ({
 };
 
 export default RootComment;
-
-
-

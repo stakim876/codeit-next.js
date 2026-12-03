@@ -12,7 +12,7 @@ import { commentApi, ApiError } from "@/services/api.js";
 import { changePost, changeDetail } from "@/hooks/useLikePost.js";
 import { changeComment } from "@/hooks/useComments.js";
 
-// 받아 둔 댓글 페이지들에서 그 댓글만 뺀 새 데이터를 만든다. 받아 둔 목록이 없으면 그대로 둔다.
+// 받아 둔 댓글 페이지들에서 그 댓글만 뺀 새 데이터를 만든다. 받아 둔 목록이 없으면 그대로 둔다. 답글 목록에도 쓴다.
 function removeFromPages(data, commentId) {
   if (data === undefined) return data;
 
@@ -65,7 +65,7 @@ export function useDeleteComment(userId) {
         ]);
         return;
     }
-    
+
       // 지웠으면 서버가 센 commentCount 로 두 캐시의 그 게시물을 바꾼다.
       const { commentCount } = result;
       queryClient.setQueryData(["posts", userId], (data) => changePost(data, postId, () => ({ commentCount })));

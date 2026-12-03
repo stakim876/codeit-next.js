@@ -16,7 +16,7 @@ const PER_PAGE = 3;
 function getReplyPage(postId, commentId, pageParam) {
   const params = { limit: PER_PAGE };
   
-  //첫 페이지에서는 커서가 없다. 댓글 목록의 getCommentPage 와 같다.
+  //첫 페이지에는 커서가 없다. 댓글 목록의 getCommentPage 와 같다.
   if (pageParam !== null) {
     params.cursor = pageParam;
   }
