@@ -2,7 +2,7 @@
   복습: 사이드바 검색으로 사람을 찾아 프로필로 이동하기
   핵심: 검색어가 있을 때만 쿼리를 돌리고, 결과 배열의 한 줄을 누르면 패널을 닫고 그 아이디 주소로 간다.
   이유: 열림은 useUiStore가 맡고, 검색 요청은 이 패널이 맡는다. 빈 검색어에는 요청을 보내지 않는다.
-  실행: queryKey는 ['members', keyword]다. queryFn은 memberApi.search(keyword)를 부른다. 기다리는 동안은 뼈대 다섯 줄, 오류는 error.message, 빈 배열은 검색 결과 없음이다. 결과는 data.length와 data.map으로 그린다.
+  실행: queryKey는 ['members', keyword]다. queryFn은 memberApi.search(keyword)를 부른다. 기다리는 동안은 뼈대 다섯 줄, 오류는 error.message, 빈 배열은 검색 결과 없음이다. 결과는 data.length와 data.map으로 그린다. 사진이 없으면 DEFAULT_PROFILE_IMAGE다.
   활용: 회원 검색이 배열로 풀려 오고, 고른 사람 프로필로 바로 보낼 때 쓴다.
 */
 
@@ -17,6 +17,7 @@ import { FaTimes } from "react-icons/fa";
 import { useUiStore } from "@/stores/useUiStore.js";
 import { memberApi } from "@/services/api.js";
 import styles from "./SearchPanel.module.scss";
+import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
 
 export default function SearchPanel() {
   const isOpen = useUiStore((state) => state.isSearchOpen);
@@ -61,7 +62,7 @@ export default function SearchPanel() {
       >
         <div className={styles.resultAvatar}>
           {/* 프로필 사진이 없는 사람은 기본 이미지를 보여 준다 */}
-          <Image src={member.profileImage ?? "/default-profile.svg"} alt={member.username} width={44} height={44} />
+          <Image src={member.profileImage ?? DEFAULT_PROFILE_IMAGE} alt={member.username} width={44} height={44} />
         </div>
         <div className={styles.resultInfo}>
           <span className={styles.resultUsername}>{member.username}</span>
