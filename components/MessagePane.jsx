@@ -1,6 +1,6 @@
 /*
   복습: 고른 대화방의 메시지 창 그리기
-  핵심: useConversation으로 상대를, useMessages로 최근 메시지부터 그린다. 보내기는 소켓 dm:send다.
+  핵심: useConversation으로 상대를, useMessages로 최근 메시지부터 그린다. 창을 열면 읽음으로 하고, 안 읽었던 메시지 앞에 New messages를 둔다. 상대가 입력 중이면 TypingBubble을 그린다. 보내기는 소켓 dm:send다.
   이유: 서버는 최신 메시지부터 준다. 화면은 아래가 최신이라 뒤집어서 그리고, 처음 한 번만 맨 아래로 내린다.
   실행: 맨 위가 보이면 앞 20개를 받고, 늘어난 높이만큼 스크롤을 내려 보던 자리를 유지한다. 날짜가 바뀌면 DateDivider를 넣는다.
   활용: 채팅 창이 이전 기록을 위에 붙이면서 보던 위치를 지킬 때 쓴다.
@@ -9,18 +9,21 @@
 // ~/instagram-next/components/MessagePane.jsx
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { FaPhone, FaVideo, FaCircleInfo, FaChevronLeft } from "react-icons/fa6";
 import MessageBubble from "./MessageBubble.jsx";
 import DateDivider from "./DateDivider.jsx";
+import NewMessagesDivider from "./NewMessagesDivider.jsx";
+import TypingBubble from "./TypingBubble.jsx";
 import MessageInput from "./MessageInput.jsx";
 import styles from "./MessagePane.module.scss";
 import { useConversation } from "@/hooks/useConversation.js";
-import { useMessages } from "@/hooks/useMessages.js";
+import { useMessages, addMessage } from "@/hooks/useMessages.js";
 import { useMe } from "@/hooks/useMe.js";
+import { readConversation } from "@/hooks/useConversations.js";
 import { getSocket } from "@/services/socket.js";
 import { useUiStore } from "@/stores/useUiStore.js";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
@@ -48,6 +51,14 @@ const computePosition = (messages, index) => {
   return "last";
 };
 
+// 창을 연 순간 읽음으로 바뀐 메시지 가운데 가장 오래된 것의 번호 - 그 앞에 «New messages» 줄을 둔다.
+// 서버의 이력은 최신 먼저라, 상대가 보낸 메시지를 최신부터 readCount 개 세면 마지막 것이 가장 오래된 것이다.
+const firstNewMessageId = (data, readCount, myId) => {
+  if (!data || readCount <= 0) return null;
+  const fromOther = data.pages.flatMap((page) => page.items).filter((m) => m.senderId !== myId);
+  return fromOther[Math.min(readCount, fromOther.length) - 1]?.id ?? null;
+};
+
 // DM 화면 오른쪽의 메시지 창 - 머리에 그 방의 상대를 보여 준다.
 const MessagePane = ({ conversationId }) => {
   const router = useRouter();
@@ -63,11 +74,85 @@ const MessagePane = ({ conversationId }) => {
   const hasScrolledToBottomRef = useRef(false);
   // 앞 메시지를 받기 직전의 스크롤 상자 높이와 위치 - 위에 붙인 뒤 보던 메시지로 돌아가는 데 쓴다.
   const beforePrependRef = useRef(null);
+  // 마지막으로 스크롤했을 때 맨 아래에 있었나 - 새 메시지가 오면 맨 아래를 보던 때만 내린다.
+  const atBottomRef = useRef(true);
+  // 지금 그린 가장 최근 메시지의 번호 - 이 번호가 바뀌면 아래에 새 메시지가 붙은 것이다.
+  const newestIdRef = useRef(null);
+  // «New messages» 줄을 둘 메시지의 번호 - 창을 열고 읽음으로 알린 뒤에 정한다.
+  const [newMessageId, setNewMessageId] = useState(null);
+  // 상대가 이 방에서 입력 중인가
+  const [isOtherTyping, setIsOtherTyping] = useState(false);
+
+  const myId = me?.id;
+
+  // 상대의 «입력 중» 을 듣는다 - 이 방의 알림만 본다. 5초 동안 새 알림이 없으면 스스로 지운다(멈췄다는 알림을 놓쳐도).
+  // 상대의 메시지가 오면 다 친 것이라 바로 지운다.
+  useEffect(() => {
+    const socket = getSocket();
+    let timer = null;
+
+    const handleTyping = (payload) => {
+      if (payload.conversationId !== conversationId) return;
+      clearTimeout(timer);
+      setIsOtherTyping(payload.typing);
+      if (payload.typing) timer = setTimeout(() => setIsOtherTyping(false), 5000);
+    };
+    const handleMessage = (message) => {
+      if (message.conversationId !== conversationId || message.senderId === myId) return;
+      clearTimeout(timer);
+      setIsOtherTyping(false);
+    };
+
+    socket.on("dm:typing", handleTyping);
+    socket.on("dm:message", handleMessage);
+
+    return () => {
+      socket.off("dm:typing", handleTyping);
+      socket.off("dm:message", handleMessage);
+      clearTimeout(timer);
+      // 다른 방에 다녀오는 동안은 듣지 않으니 보이던 말풍선을 지워 둔다.
+      setIsOtherTyping(false);
+    };
+  }, [conversationId, myId]);
+
+  // 입력 중 말풍선이 뜨면 맨 아래를 보던 때만 내려 보이게 한다.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (isOtherTyping && el !== null && atBottomRef.current) el.scrollTop = el.scrollHeight;
+  }, [isOtherTyping]);
+
+  // 이력을 받으면 이 방을 읽음으로 한다 - 다른 방에 다녀와 창이 다시 보일 때도 다시 알린다.
+  useEffect(() => {
+    if (isPending) return;
+
+    let ignore = false;
+    readConversation(queryClient, conversationId)
+      .then((readCount) => {
+        if (ignore) return;
+        // 읽음으로 바뀐 것이 없으면 줄도 없다.
+        const myId = queryClient.getQueryData(["me"])?.id;
+        setNewMessageId(firstNewMessageId(queryClient.getQueryData(["messages", conversationId]), readCount, myId));
+      })
+      .catch(() => {});
+
+    return () => {
+      ignore = true;
+    };
+  }, [conversationId, isPending, queryClient]);
 
   // 화면에 그려지기 «전에» 스크롤 위치를 맞춘다 - 맨 위가 한 번 보였다가 내려가지 않게.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (el === null || isPending) return;
+
+    // 아래에 새 메시지가 붙었고 맨 아래를 보고 있었으면 같이 내린다. 위로 올려 옛 메시지를 읽던 중이면 그대로 둔다.
+    const newestId = data?.pages[0]?.items[0]?.id ?? null;
+    const added = newestIdRef.current !== null && newestId !== newestIdRef.current;
+    newestIdRef.current = newestId;
+    if (added && atBottomRef.current) {
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
 
     // 앞 메시지를 위에 붙였으면, 늘어난 높이만큼 내려 보던 메시지가 제자리에 있게 한다.
     const before = beforePrependRef.current;
@@ -125,20 +210,13 @@ const MessagePane = ({ conversationId }) => {
         return;
       }
 
-      const message = result.data;
-
-      // 이력 캐시의 첫 페이지(가장 최근 메시지들)의 맨 앞에 넣는다 - 서버가 주는 차례(최신 먼저)와 같게.
-      queryClient.setQueryData(["messages", conversationId], (old) => {
-        if (!old) return old;
-        const [first, ...rest] = old.pages;
-        return { ...old, pages: [{ ...first, items: [message, ...first.items] }, ...rest] };
-      });
+      // 이력 캐시의 첫 페이지 맨 앞에 넣는다 - dm:message 로 먼저 와 있으면 다시 넣지 않는다.
+      addMessage(queryClient, result.data);
 
       // 내가 보냈으니 맨 아래로 내린다 - «내렸다» 를 지우면 위의 effect 가 다시 내린다.
       hasScrolledToBottomRef.current = false;
 
-      // 목록은 서버가 정한 차례(마지막 메시지 시각)대로 다시 받는다 - 이 방이 맨 위로 온다.
-      queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      // 목록은 따로 고치지 않는다 - 내가 보낸 메시지도 dm:message 로 내 탭에 와서 그 방을 맨 위로 올린다.
     });
   };
 
@@ -149,6 +227,9 @@ const MessagePane = ({ conversationId }) => {
   const messages = (data?.pages.flatMap((page) => page.items) ?? []).reverse();
 
   const { otherUser } = conversation;
+  // 가장 최근 메시지가 내 것이고 상대가 읽었으면 그 아래에 «읽음» 을 둔다.
+  const lastMessage = messages.at(-1);
+  const seen = lastMessage !== undefined && lastMessage.senderId === me?.id && lastMessage.isRead;
 
   return (
     <section className={styles.pane}>
@@ -189,7 +270,15 @@ const MessagePane = ({ conversationId }) => {
         </div>
       </header>
 
-      <div className={styles.scroll} ref={scrollRef}>
+      <div
+        className={styles.scroll}
+        ref={scrollRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          // 맨 아래까지 남은 거리가 거의 없으면 맨 아래를 보고 있는 것이다.
+          atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+        }}
+      >
         {hasNextPage && <div ref={topSentinelRef} className={styles.topSentinel} />}
 
         {isFetchingNextPage && (
@@ -217,6 +306,7 @@ const MessagePane = ({ conversationId }) => {
             return (
               <div key={m.id}>
                 {showDate && <DateDivider dateString={m.createdAt} />}
+                {m.id === newMessageId && <NewMessagesDivider />}
                 <MessageBubble
                   message={m}
                   isMine={isMine}
@@ -228,11 +318,16 @@ const MessagePane = ({ conversationId }) => {
             );
           })
         )}
+
+        {/* 인스타그램의 Seen 과 같은 줄이다 - 날짜 줄과 같은 글자 크기와 색을 쓴다. */}
+        {seen && <div style={{ textAlign: "right", padding: "0 16px", fontSize: 12, color: "#737373" }}>읽음</div>}
+
+        {isOtherTyping && <TypingBubble avatarUrl={otherUser.profileImage} />}
       </div>
 
-      <MessageInput onSend={handleSend} />
+      <MessageInput onSend={handleSend} conversationId={conversationId} />
     </section>
   );
-}
+};
 
 export default MessagePane;

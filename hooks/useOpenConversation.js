@@ -8,7 +8,7 @@
 
 // ~/instagram-next/hooks/useOpenConversation.js
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { conversationApi } from "@/services/api.js";
 
 // 그 사람과의 대화방을 열고 그 방의 메시지 창으로 간다.

@@ -43,7 +43,7 @@ const PostGridItem = ({ post, isFirstRow }) => {
          </span>
        </div>
     </div> 
-  );  
-}
+  );
+};
 
 export default PostGridItem;
