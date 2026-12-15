@@ -14,7 +14,7 @@ import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
 
 const TypingBubble = ({ avatarUrl }) => (
   <div className={styles.row}>
-    <div className={styles.row}>
+    <div className={styles.avatarSlot}>
       <Image src={avatarUrl ?? DEFAULT_PROFILE_IMAGE} alt="" width={28} height={28} className={styles.avatar} />  
     </div>
     <div className={styles.bubble} aria-label="입력 중">
