@@ -1,8 +1,8 @@
 /*
   복습: 로그인한 화면 전체에서 실시간 DM을 한 번만 듣기
-  핵심: dm:message가 오면 그 방의 이력에 넣고 목록 맨 위로 올린다. 지금 그 방을 보고 있으면 바로 읽음으로 한다.
+  핵심: dm:message가 오면 그 방의 이력에 넣고 목록 맨 위로 올린다. 지금 그 방을 보고 있으면 바로 읽음으로 한다. /direct 밖이면 토스트로 알린다.
   이유: 메시지 창을 열지 않은 화면에서도 새 메시지와 안 읽은 수가 맞아야 한다. 끊긴 동안 온 메시지는 이벤트로 오지 않는다.
-  실행: 소켓은 getSocket이다. 상대가 보낸 메시지가 지금 연 /direct/t/번호에 오면 readConversation을 부른다. 다시 이어지면 받아 둔 방마다 마지막 메시지 뒤만 받는다.
+  실행: 소켓은 getSocket이다. 상대가 보낸 메시지가 지금 연 /direct/t/번호에 오면 readConversation을 부른다. 주소가 /direct로 시작하지 않으면 «이름님이 메시지를 보냈어요» 토스트를 띄운다. 다시 이어지면 받아 둔 방마다 마지막 메시지 뒤만 받는다.
   활용: 여러 화면이 같은 소켓 이벤트를 따로 듣지 않고, 레이아웃에서 한 번만 캐시를 고칠 때 쓴다.
 */
 
@@ -14,6 +14,21 @@ import { getSocket } from "@/services/socket.js";
 import { conversationApi } from "@/services/api.js";
 import { addMessage } from "@/hooks/useMessages.js";
 import { moveToTop, readConversation, clearUnread } from "@/hooks/useConversations.js";
+import { useUiStore } from "@/stores/useUiStore.js";
+
+// 누가 보냈는지 화면 위쪽에 잠깐 알린다 - 메시지에는 보낸 사람의 번호만 있어서 대화방의 상대 이름을 쓴다.
+// 그 방을 받아 둔 적이 있으면 그것을, 없으면 서버에 한 번 묻는다(메시지 창이 쓰는 그 캐시다).
+async function showMessageToast(queryClient, conversationId) {
+  try {
+    const conversation = await queryClient.ensureQueryData({
+      queryKey: ["conversation", conversationId],
+      queryFn: () => conversationApi.get(conversationId),
+    });
+    useUiStore.getState().showToast(`${conversation.otherUser.username}님이 메시지를 보냈어요`);
+  } catch {
+    // 이름을 못 받았으면 띄우지 않는다 - 사이드바 «메시지» 의 점은 그대로 뜬다.
+  }
+} 
 
 // 실시간으로 오는 DM 을 듣는다 - 로그인한 화면 전체에서 한 번만 부른다.
 export function useDmRealtime() {
@@ -46,6 +61,10 @@ export function useDmRealtime() {
       } else if (fromOther) {
         // 사이드바 점 - 안 읽은 방이 새로 생겼는지는 서버에 다시 묻는다(목록을 안 받은 화면에서도 맞게).
         queryClient.invalidateQueries({ queryKey: ["unreadConversations"] });
+      }
+      // DM 화면 (/direct 로 시작하는 주소) 밖에 있으면 화면 위쪽에 알린다 - DM 화면에서는 목록과 창이 이미 보여준다.
+      if (fromOther && !pathname.startsWith("/direct")) {
+        showMessageToast(queryClient, message.conversationId);
       }
     };
 
