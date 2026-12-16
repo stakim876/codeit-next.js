@@ -1,3 +1,11 @@
+/*
+  복습: 가입 전에 사용자 이름이 휴대폰 번호 모양이면 막기
+  핵심: 영문·숫자·밑줄·마침표만 쓴 사용자 이름이 010과 숫자 8자리면 «휴대폰 번호 모양은 사용자 이름으로 쓸 수 없어요»가 칸 아래에 뜬다.
+  이유: 그 모양으로는 로그인할 수 없어서, 서버와 같은 규칙을 보내기 전에 화면에서 먼저 막는다.
+  실행: signupSchema의 username refine이 !PHONE.test(value)다. errors.username이 있으면 useDuplicateCheck는 켜지지 않아 중복 확인 요청이 나가지 않는다.
+  활용: 가입 화면에서 010으로 시작하는 사용자 이름을 거절할 때 쓴다.
+*/
+
 // ~/instagram-next/app/(auth)/_components/signupSchema.js
 import { z } from "zod";
 
@@ -22,7 +30,9 @@ export const signupSchema = z.object({
     .max(30, { error: "사용자 이름은 30자까지 쓸 수 있어요" })
     .regex(/^[a-zA-Z0-9._]+$/, {
       error: "사용자 이름은 영문, 숫자, 밑줄(_), 마침표(.)만 쓸 수 있어요",
-    }),
+    })
+    // 서버와 같은 규칙 - 휴대폰 번호 모양의 사용자 이름으로는 로그인할 수 없어서 가입 때 막는다.
+    .refine((value) => !PHONE.test(value), { error: "휴대폰 번호 모양은 사용자 이름으로 쓸 수 없어요" }),
   password: z
     .string()
     .min(8, { error: "비밀번호는 8자 이상이어야 해요" })

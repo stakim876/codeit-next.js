@@ -1,6 +1,6 @@
 /*
   복습: Access 토큰이 만료되면 새 토큰을 받고 원래 요청을 한 번 다시 보내기
-  핵심: TOKEN_EXPIRED면 POST /auth/reissue를 한 번만 보내고, 기다리던 요청은 그 결과를 같이 쓴 뒤 원래 요청을 한 번 다시 보낸다. 파일은 FormData 그대로 보낸다.
+  핵심: TOKEN_EXPIRED면 POST /auth/reissue를 한 번만 보내고, 기다리던 요청은 그 결과를 같이 쓴 뒤 원래 요청을 한 번 다시 보낸다. reissue는 내보내서 소켓도 진행 중인 그 재발급을 같이 기다린다. 파일은 FormData 그대로 보낸다.
   이유: 같은 Refresh 토큰을 두 번 쓰면 서버가 이미 쓴 토큰으로 보고 로그인 기록을 지운다. 파일에 JSON 헤더를 붙이면 서버가 사진으로 읽지 못한다.
   실행: 실패 코드가 TOKEN_EXPIRED이고 retried가 아니면 reissue를 기다린다. body가 FormData면 Content-Type을 적지 않는다. 게시물 만들기는 POST /posts, 사진 올리기는 필드 이름 images로 POST /uploads다. 프로필 사진 변경은 PUT /members/me/profile-image다. 팔로우는 PUT /profiles/이름/followers/me, 취소는 DELETE다. 팔로워·팔로잉 목록은 GET /profiles/이름/followers 또는 /following이다. 게시물 하나는 GET /posts/번호다. 글 수정은 PATCH /posts/번호, 삭제는 DELETE /posts/번호다. 댓글 목록은 GET /posts/번호/comments, 답글 목록은 GET /posts/번호/comments/원댓글번호/replies다. 달기는 POST /posts/번호/comments이고 parentId가 있으면 답글이다. 삭제는 DELETE /posts/번호/comments/댓글번호다. 프로필은 GET /profiles/이름, 그 사람 글은 GET /profiles/이름/posts다. 태그 글은 GET /hashtags/이름/posts다. 대화방 목록은 GET /conversations, 방 하나는 GET /conversations/번호, 메시지는 GET /conversations/번호/messages, 방 열기는 POST /conversations다. 읽음은 PATCH /conversations/번호/messages/read, 안 읽은 방 수는 GET /conversations/unread다. 안 본 알림 수는 GET /notifications/unseen, 패널을 연 것은 PATCH /notifications/seen이다.
   활용: 피드, 하트, 검색, 프로필, 계정 연결, 사진 게시가 토큰 기한 때문에 끊기지 않게 할 때 쓴다.
@@ -21,7 +21,8 @@ export class ApiError extends Error {
 // 같은 Refresh 토큰이 두 번 가면 서버는 이미 쓴 토큰이 다시 왔다고 보고 로그인 기록을 지운다.
 let reissuing = null;
 
-function reissue() {
+// 소켓 연결도 같은 재발급을 쓴다(services/socket.js) - 그래서 내보낸다.
+export function reissue() {
   if (reissuing === null) {
     reissuing = request("/auth/reissue", { method: "POST" }).finally(() => {
       reissuing = null;
@@ -82,8 +83,8 @@ export const authApi = {
 
 export const profileApi = {
   get: (username) => request(`/profiles/${encodeURIComponent(username)}`),
-  getPosts: (username, params) => request(`/profiles/${encodeURIComponent(username)}/posts`,{ params }),
-  // 이 사람을 팔로우한다 . 팔로우를 그만둔다 - 누가 하는지는 서버가 로그인 정보로 정한다.
+  getPosts: (username, params) => request(`/profiles/${encodeURIComponent(username)}/posts`, { params }),
+  // 이 사람을 팔로우한다 · 팔로우를 그만둔다 - 누가 하는지는 서버가 로그인 정보로 정한다.
   follow: (username) => request(`/profiles/${encodeURIComponent(username)}/followers/me`, { method: "PUT" }),
   unfollow: (username) => request(`/profiles/${encodeURIComponent(username)}/followers/me`, { method: "DELETE" }),
   // 팔로워 목록(list = "followers")이나 팔로잉 목록(list = "following")의 한 페이지.
@@ -109,7 +110,7 @@ export const commentApi = {
   getReplies: (postId, commentId, params) => request(`/posts/${postId}/comments/${commentId}/replies`, { params }),
   // parentId 를 주면 그 원댓글에 다는 답글이다. 원댓글을 달 때는 parentId 가 undefined 라 JSON 에 실리지 않는다.
   create: (postId, content, parentId) => request(`/posts/${postId}/comments`, { method: "POST", body: { content, parentId } }),
-  remove: (postId, commentId) => request(`/posts/${postId}/comments/${commentId}`,{ method: "DELETE" }),
+  remove: (postId, commentId) => request(`/posts/${postId}/comments/${commentId}`, { method: "DELETE" }),
 };
 
 export const conversationApi = {
