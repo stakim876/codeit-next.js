@@ -6,12 +6,15 @@
   활용: 피드 카드의 캡션에 쓴다.
 */
 
-// ~/instagram-next/components/FeedItemCaption.jsx
+// ~/instagram-next/components/FeedItemCaption.tsx
 import styles from "./FeedItem.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
-import HashtagText from "./HashtagText.jsx";
+import HashtagText from "./HashtagText.tsx";
+import type { Post } from '@/types/post.ts';
 
-const FeedItemCaption = ({ content, createdAt }) => {
+type FeedItemCaptionProps = Pick<Post, 'content' | 'createdAt'>;
+
+const FeedItemCaption = ({ content, createdAt }: FeedItemCaptionProps) => {
   return (
     <>
       <span className={styles.caption}>

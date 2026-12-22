@@ -1,4 +1,4 @@
-// ~/instagram-next/components/Carousel.jsx
+// ~/instagram-next/components/Carousel.tsx
 "use client";
 
 import { useState } from "react";
@@ -6,12 +6,24 @@ import Image from "next/image";
 import { FaChevronLeft, FaChevronRight, FaHeart } from "react-icons/fa6";
 import styles from "./Carousel.module.scss";
 
-const Carousel = ({ imageUrls, alt, isFirst, onImageDoubleClick }) => {
+interface CarouselProps {
+  imageUrls: string[];
+  alt: string;
+  isFirst?: boolean;
+  onImageDoubleClick?: () => void;
+}
+
+const Carousel = ({
+  imageUrls,
+  alt,
+  isFirst,
+  onImageDoubleClick,
+}: CarouselProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showHeart, setShowHeart] = useState(false);
 
   // 첫 장보다 앞이나 마지막 장보다 뒤로는 가지 않는다.
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     if (index < 0 || index >= imageUrls.length) return;
     setCurrentIndex(index);
   };

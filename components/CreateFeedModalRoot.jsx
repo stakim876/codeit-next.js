@@ -10,7 +10,7 @@
 "use client";
 
 import { useUiStore } from "@/stores/useUiStore.js";
-import CreateFeedModal from "./CreateFeedModal.jsx";
+import CreateFeedModal from "./CreateFeedModal.tsx";
 
 export default function CreateFeedModalRoot() {
   const isOpen = useUiStore((state) => state.isCreateFeedOpen);

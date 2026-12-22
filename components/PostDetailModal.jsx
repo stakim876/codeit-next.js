@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaTimes } from "react-icons/fa";
 import styles from "./PostDetailModal.module.scss";
-import Carousel from "./Carousel.jsx";
+import Carousel from "./Carousel.tsx";
 import PostHeader from "./PostHeader.jsx";
 import PostComments from "./PostComments.jsx";
 import PostActions from "./PostActions.jsx";

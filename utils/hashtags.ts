@@ -14,7 +14,7 @@ const HASHTAG = /(#[0-9A-Za-z가-힣_]+)/;
 
 // 글을 «그냥 글자» 와 «해시태그» 조각으로 나눈다. split 결과는 글자 . 태그 . 글자 . 태그 ... 차례라 홀수 번째가 태그자.
 // 태그 조각에는 링크에 쓸 이름도 함께 담는다 - 서버가 저장한 이름처럼 # 을 떼고 소문자로.
-export function splitHashtags(content) {
+export function splitHashtags(content: string) {
   return content.split(HASHTAG).map((text, index) =>
     index % 2 === 1 ? { text, name: text.slice(1).toLowerCase() } : { text },
  );
