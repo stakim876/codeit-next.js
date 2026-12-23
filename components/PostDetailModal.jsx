@@ -18,7 +18,8 @@ import Carousel from "./Carousel.tsx";
 import PostHeader from "./PostHeader.jsx";
 import PostComments from "./PostComments.jsx";
 import PostActions from "./PostActions.jsx";
-import CommentForm from "./CommentForm.jsx";
+// CommentForm이 .tsx가 되어서 확장자를 맞춘다.
+import CommentForm from "./CommentForm.tsx";
 import PostOptions from "./PostOptions.jsx";
 import DeleteConfirm from "./DeleteConfirm.jsx";
 import { ApiError } from "@/services/api.js";

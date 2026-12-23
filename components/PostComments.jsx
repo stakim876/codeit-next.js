@@ -14,7 +14,8 @@ import styles from "./PostDetailModal.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
 // HashtagText가 .tsx가 되어서 확장자를 맞춘다.
 import HashtagText from "./HashtagText.tsx";
-import { useComments } from "@/hooks/useComments.js";
+// useComments가 .ts가 되어서 확장자를 맞춘다.
+import { useComments } from "@/hooks/useComments.ts";
 import RootComment from "./RootComment.jsx";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
 

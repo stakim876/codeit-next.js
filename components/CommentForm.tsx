@@ -6,16 +6,23 @@
   활용: 피드 카드와 게시물 상세가 같은 입력창을 쓸 때 쓴다.
 */
 
-// ~/instagram-next/components/CommentForm.jsx
+// ~/instagram-next/components/CommentForm.tsx
 import { useState } from "react";
+import type { SubmitEvent } from "react";
 import styles from "./FeedItem.module.scss";
 import { ApiError } from "@/services/api.js";
-import { useAddComment } from "@/hooks/useAddComment.js";
+import { useAddComment } from "@/hooks/useAddComment.ts";
 import { useUiStore } from "@/stores/useUiStore.ts";
+
+// 게시물 번호는 필수다. 보는 사람의 번호는 내 정보를 받기 전이면 undefined다.
+interface CommentFormProps {
+  postId: number;
+  viewerId: number | undefined;
+}
 
 // 피드 카드와 상세 모달이 함께 쓰는 댓글 입력창이다. 어느 게시물에 달지는 postId 로 받는다.
 // viewerId 는 지금 보는 사람이다. 댓글 수를 바꿀 캐시의 키를 맞추는 데 쓴다.
-const CommentForm = ({ postId, viewerId }) => {
+const CommentForm = ({ postId, viewerId }: CommentFormProps) => {
   const [content, setContent] = useState("");
   const { mutate, isPending } = useAddComment(viewerId);
   const showToast = useUiStore((state) => state.showToast);
@@ -23,7 +30,8 @@ const CommentForm = ({ postId, viewerId }) => {
   // 앞뒤 공백을 뗀 글이 비었거나 보내는 중이면 «게시» 를 누를 수 없다.
   const canSubmit = content.trim() !== "" && !isPending;
 
-  const handleSubmit = (e) => {
+  // form을 보낼 때 오는 이벤트라서 대상은 form이다.
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     mutate(

@@ -14,7 +14,8 @@ import FeedItemHeader from "./FeedItemHeader.jsx";
 import FeedItemActions from "./FeedItemActions.jsx";
 import FeedItemContent from "./FeedItemContent.tsx";
 import FeedItemComments from "./FeedItemComments.jsx";
-import CommentForm from "./CommentForm.jsx";
+// CommentForm이 .tsx가 되어서 확장자를 맞춘다.
+import CommentForm from "./CommentForm.tsx";
 import CommentArea from "./CommentArea.tsx";
 import { useLikePost } from "@/hooks/useLikePost.js";
 
