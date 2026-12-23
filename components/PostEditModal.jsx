@@ -11,6 +11,7 @@ import { useState } from "react";
 import { FaXmark } from "react-icons/fa6";
 import styles from "./CreateFeedModal.module.scss";
 import CreateFeedHeader from "./CreateFeedHeader.jsx";
+// CreateFeedWrite가 .tsx가 되어서 확장자를 맞춘다.
 import CreateFeedWrite from "./CreateFeedWrite.tsx";
 import { ApiError } from "@/services/api.js";
 import { useMe } from "@/hooks/useMe.js";

@@ -14,6 +14,7 @@ import Carousel from "./Carousel.tsx";
 import { useMe } from "@/hooks/useMe.js";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
 
+// 미리보기 주소와 글은 필수다. 사진 설명은 없어도 된다. 글이 바뀌면 글자를 부모에게 넘긴다.
 interface CreateFeedWriteProps {
   previewUrls: string[];
   content: string;
@@ -35,6 +36,7 @@ const CreateFeedWrite = ({
   const { data: me } = useMe();
 
   // 2,200자를 넘게 붙여 넣으면 넘친 만큼 잘라서 넘긴다.
+  // 입력칸은 textarea라서 change 이벤트의 대상도 textarea다.
   const handleInput = (event: ChangeEvent<HTMLTextAreaElement>) => {
     onContentChange(event.target.value.slice(0, MAX_CONTENT_LENGTH));
   };

@@ -12,6 +12,7 @@ import { timeAgo } from "../utils/timeAgo.js";
 import HashtagText from "./HashtagText.tsx";
 import type { Post } from '@/types/post.ts';
 
+// 게시물 전체 대신 글과 작성 시각만 받는다.
 type FeedItemCaptionProps = Pick<Post, 'content' | 'createdAt'>;
 
 const FeedItemCaption = ({ content, createdAt }: FeedItemCaptionProps) => {

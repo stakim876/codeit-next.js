@@ -6,6 +6,7 @@ import Image from "next/image";
 import { FaChevronLeft, FaChevronRight, FaHeart } from "react-icons/fa6";
 import styles from "./Carousel.module.scss";
 
+// imageUrls와 alt는 필수다. isFirst와 두 번 누르기는 없어도 된다.
 interface CarouselProps {
   imageUrls: string[];
   alt: string;
@@ -23,6 +24,7 @@ const Carousel = ({
   const [showHeart, setShowHeart] = useState(false);
 
   // 첫 장보다 앞이나 마지막 장보다 뒤로는 가지 않는다.
+  // 옮길 장 번호는 숫자다.
   const goToSlide = (index: number) => {
     if (index < 0 || index >= imageUrls.length) return;
     setCurrentIndex(index);

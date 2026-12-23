@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { splitHashtags } from "@/utils/hashtags.ts";
 
+// 글이 없으면 null이 온다. 그때는 그리지 않는다.
 interface HashtagTextProps {
   text: string | null;
 }

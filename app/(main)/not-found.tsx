@@ -6,7 +6,8 @@
   활용: 프로필 API가 404인 주소가 이 화면과 같은 문장을 보여줄 때 쓴다.
 */
 
-// ~/instagram-next/app/(main)/not-found.js
+// ~/instagram-next/app/(main)/not-found.tsx
+// 그리는 내용은 그대로다. 파일만 TypeScript로 바꿨다.
 import styles from "@/components/StatusMessage.module.scss";
 import profile from "@/components/ProfilePage.module.scss";
 

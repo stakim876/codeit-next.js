@@ -8,6 +8,7 @@
 
 // ~/instagram-next/components/FeedItem.jsx
 import styles from "./FeedItem.module.scss";
+// TypeScript로 바꾼 파일은 확장자를 .tsx로 가져온다.
 import Carousel from "./Carousel.tsx";
 import FeedItemHeader from "./FeedItemHeader.jsx";
 import FeedItemActions from "./FeedItemActions.jsx";

@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaTimes } from "react-icons/fa";
 import styles from "./PostDetailModal.module.scss";
+// Carousel이 .tsx가 되어서 확장자를 맞춘다.
 import Carousel from "./Carousel.tsx";
 import PostHeader from "./PostHeader.jsx";
 import PostComments from "./PostComments.jsx";

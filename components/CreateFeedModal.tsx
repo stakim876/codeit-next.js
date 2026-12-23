@@ -6,6 +6,7 @@ import styles from './CreateFeedModal.module.scss';
 import CreateFeedDiscard from './CreateFeedDiscard.jsx';
 import CreateFeedHeader from './CreateFeedHeader.jsx';
 import CreateFeedUpload from './CreateFeedUpload.tsx';
+// CreateFeedWrite가 .tsx가 되어서 확장자를 맞춘다.
 import CreateFeedWrite from './CreateFeedWrite.tsx';
 import { postApi, uploadApi, ApiError } from '@/services/api.js';
 import { useUiStore } from '@/stores/useUiStore.js';

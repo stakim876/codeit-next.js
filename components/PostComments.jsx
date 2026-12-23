@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import styles from "./PostDetailModal.module.scss";
 import { timeAgo } from "../utils/timeAgo.js";
+// HashtagText가 .tsx가 되어서 확장자를 맞춘다.
 import HashtagText from "./HashtagText.tsx";
 import { useComments } from "@/hooks/useComments.js";
 import RootComment from "./RootComment.jsx";
