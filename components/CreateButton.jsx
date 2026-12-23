@@ -10,7 +10,7 @@
 "use client";
 
 import { FaRegSquarePlus } from "react-icons/fa6";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import styles from "./Sidebar.module.scss";
 
 export default function CreateButton() {

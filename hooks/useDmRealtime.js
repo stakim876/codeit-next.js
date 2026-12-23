@@ -13,8 +13,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/services/socket.js";
 import { conversationApi } from "@/services/api.js";
 import { addMessage } from "@/hooks/useMessages.js";
-import { moveToTop, readConversation, clearUnread } from "@/hooks/useConversations.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import {
+  moveToTop,
+  readConversation,
+  clearUnread,
+} from '@/hooks/useConversations.js';
+import { useUiStore } from "@/stores/useUiStore.ts";
+
 
 // 누가 보냈는지 화면 위쪽에 잠깐 알린다 - 메시지에는 보낸 사람의 번호만 있어서 대화방의 상대 이름을 쓴다.
 // 그 방을 받아 둔 적이 있으면 그것을, 없으면 서버에 한 번 묻는다(메시지 창이 쓰는 그 캐시다).

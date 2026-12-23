@@ -10,7 +10,7 @@
 "use client";
 
 import { FaRegHeart } from "react-icons/fa6";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import { useMarkSeen } from "@/hooks/useMarkSeen.js";
 import NotificationBadge from "./NotificationBadge.jsx";
 import styles from "./Sidebar.module.scss";

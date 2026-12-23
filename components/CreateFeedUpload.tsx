@@ -10,7 +10,7 @@
 import { useRef, useState } from "react";
 import { FaImages } from "react-icons/fa6";
 import styles from "./CreateFeedModal.module.scss";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import type { ChangeEvent, DragEvent } from 'react';
 
 // 서버와 같은 규칙 — 한 번에 10장까지 · 한 장에 5MB까지 · 사진은 네 종류만 받는다.

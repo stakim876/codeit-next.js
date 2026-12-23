@@ -9,7 +9,7 @@ import CreateFeedUpload from './CreateFeedUpload.tsx';
 // CreateFeedWrite가 .tsx가 되어서 확장자를 맞춘다.
 import CreateFeedWrite from './CreateFeedWrite.tsx';
 import { postApi, uploadApi, ApiError } from '@/services/api.js';
-import { useUiStore } from '@/stores/useUiStore.js';
+import { useUiStore } from '@/stores/useUiStore.ts';
 
 interface CreateFeedModalProps {
   onClose: () => void;  

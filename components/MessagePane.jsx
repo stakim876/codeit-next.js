@@ -18,14 +18,14 @@ import MessageBubble from "./MessageBubble.jsx";
 import DateDivider from "./DateDivider.jsx";
 import NewMessagesDivider from "./NewMessagesDivider.jsx";
 import TypingBubble from "./TypingBubble.jsx";
-import MessageInput from "./MessageInput.jsx";
+import MessageInput from "./MessageInput.tsx";
 import styles from "./MessagePane.module.scss";
 import { useConversation } from "@/hooks/useConversation.js";
 import { useMessages, addMessage } from "@/hooks/useMessages.js";
 import { useMe } from "@/hooks/useMe.js";
 import { readConversation } from "@/hooks/useConversations.js";
 import { getSocket } from "@/services/socket.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
 
 // 두 시각이 같은 날인가 - 이 컴퓨터의 시간대로 본다.

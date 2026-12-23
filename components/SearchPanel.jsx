@@ -14,7 +14,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { FaTimes } from "react-icons/fa";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import { memberApi } from "@/services/api.js";
 import styles from "./SearchPanel.module.scss";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";

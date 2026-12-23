@@ -9,7 +9,7 @@
 // ~/instagram-next/components/CreateFeedModalRoot.jsx
 "use client";
 
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import CreateFeedModal from "./CreateFeedModal.tsx";
 
 export default function CreateFeedModalRoot() {

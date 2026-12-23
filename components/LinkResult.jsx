@@ -11,7 +11,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 소셜 계정을 이으러 갔다가 돌아오면 서버가 보던 주소에 결과를 실어 보낸다 — 성공은 ?linked=제공자, 실패는 ?error=에러 코드.
 // 주소에 적힌 글자를 그대로 보여 주지 않고, 이 표로 문장을 고른다.

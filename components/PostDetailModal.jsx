@@ -26,7 +26,7 @@ import { usePost } from "@/hooks/usePost.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useLikePost } from "@/hooks/useLikePost.js";
 import { useDeleteComment } from "@/hooks/useDeleteComment.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 피드 위에 띄우는 게시물 하나 — 데이터는 페이지(PostCard)와 같은 usePost 로 받는다.
 const PostDetailModal = ({ postId }) => {

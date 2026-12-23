@@ -11,7 +11,7 @@ import { useState } from "react";
 import styles from "./PostDetailModal.module.scss";
 import { ApiError } from "@/services/api.js";
 import { useAddComment } from "@/hooks/useAddComment.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 원댓글 아래에 여는 답글 입력창이다. 답글은 늘 원댓글(rootId)에 단다.
 // 답글 줄의 «답글 달기» 를 눌러도 그 답글이 달린 원댓글에 단다. 누구에게 하는 말인지는 입력창 맨 앞의 «@이름» 이 알려 준다.

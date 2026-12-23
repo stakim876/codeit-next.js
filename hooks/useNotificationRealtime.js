@@ -11,8 +11,11 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getSocket } from "@/services/socket.js";
 import { notificationApi } from "@/services/api.js";
-import { useUiStore } from "@/stores/useUiStore.js";
-import { addNotification, removeNotification } from "@/hooks/useNotifications.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
+import {
+  addNotification,
+  removeNotification,
+} from '@/hooks/useNotifications.js';
 
 // 실시간으로 오는 알림을 듣는다 - 로그인한 화면 전체에서 한 번만 부른다.
 export function useNotificationRealtime() {

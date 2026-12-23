@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FaHeart, FaRegComment, FaUserPlus, FaAt } from "react-icons/fa6";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import { useNotifications } from "@/hooks/useNotifications.js";
 import { useReadNotification } from "@/hooks/useReadNotification.js";
 import { timeAgo } from "@/utils/timeAgo.js";

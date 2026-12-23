@@ -11,7 +11,7 @@ import { useState } from "react";
 import styles from "./FeedItem.module.scss";
 import { ApiError } from "@/services/api.js";
 import { useAddComment } from "@/hooks/useAddComment.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 피드 카드와 상세 모달이 함께 쓰는 댓글 입력창이다. 어느 게시물에 달지는 postId 로 받는다.
 // viewerId 는 지금 보는 사람이다. 댓글 수를 바꿀 캐시의 키를 맞추는 데 쓴다.

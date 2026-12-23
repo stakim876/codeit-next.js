@@ -1,7 +1,7 @@
 // ~/instagram-next/components/SidebarNav.jsx
 "use client";
 
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import styles from "./Sidebar.module.scss";
 
 export default function SidebarNav({ children }) {

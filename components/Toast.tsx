@@ -6,13 +6,28 @@
   활용: 성공은 기본 바탕, 실패는 error로 같은 알림 칸을 쓸 때 쓴다.
 */
 
-// ~/instagram-next/components/Toast.jsx
+// ~/instagram-next/components/Toast.tsx
 import { useEffect } from "react";
 import styles from "./Toast.module.scss";
+import type { ToastVariant } from '@/stores/useUiStore.ts';
+
+interface ToastProps {
+  message?: string;
+  isVisible: boolean;
+  onClose: () => void;
+  duration?: number;
+  variant?: ToastVariant;
+}
 
 // 화면 위쪽에 잠깐 떴다가 사라지는 알림 — 보이기 시작하고 duration 밀리초가 지나면 onClose 를 부른다.
 // variant 가 "error" 면 빨간 바탕으로 그린다.
-export default function Toast({ message, isVisible, onClose, duration = 3000, variant = "default" }) {
+export default function Toast({ 
+  message, 
+  isVisible, 
+  onClose, 
+  duration = 3000, 
+  variant = 'default', 
+}: ToastProps) {
   useEffect(() => {
     if (isVisible) {
       const timer = setTimeout(() => {
@@ -24,7 +39,10 @@ export default function Toast({ message, isVisible, onClose, duration = 3000, va
 
   if (!isVisible) return null;
 
-  const contentClass = variant === "error" ? `${styles.toastContent} ${styles.toastContentError}` : styles.toastContent;
+  const contentClass = 
+    variant === 'error' 
+    ? `${styles.toastContent} ${styles.toastContentError}` 
+    : styles.toastContent;
 
   return (
     <div className={styles.toastContainer}>

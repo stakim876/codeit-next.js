@@ -14,7 +14,7 @@ import DeleteConfirm from "./DeleteConfirm.jsx";
 import { ApiError } from "@/services/api.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useDeletePost } from "@/hooks/useDeletePost.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 게시물의 «…» 를 누르면 화면 위에 띄우는 메뉴 — 만들기 모달의 «삭제/취소» 확인과 같은 마크업이다.
 // 내 게시물이면 «삭제»·«수정», 관리자가 보는 남의 게시물이면 «삭제» 만 보인다. 그 밖에는 «취소» 하나다.

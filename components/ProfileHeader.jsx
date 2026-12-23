@@ -18,7 +18,7 @@ import { useProfile } from "@/hooks/useProfile.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useFollow } from "@/hooks/useFollow.js";
 import { useOpenConversation } from "@/hooks/useOpenConversation.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 프로필 헤더 - 사진 · 사용자 이름 · 세 숫자(게시물 · 팔로워 · 팔로우) · 이름을 서버에서 받아 그린다.
 const ProfileHeader = ({ username }) => {

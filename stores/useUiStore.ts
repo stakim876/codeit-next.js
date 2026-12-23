@@ -6,11 +6,39 @@
   활용: 만들기, 검색, 소셜 계정 결과가 같은 화면 상태를 나눠 쓸 때 쓴다.
 */
 
-// ~/instagram-next/stores/useUiStore.js
+// ~/instagram-next/stores/useUiStore.ts
 import { create } from "zustand";
 
+// 알림의 종류 - "error" 면 빨간 바탕으로 그린다.
+export type ToastVariant = "default" | "error";
+
+interface ToastMessage {
+  message: string;
+  variant: ToastVariant;
+}
+
+interface UiState {
+  isCreateFeedOpen: boolean;
+  openCreateFeed: () => void;
+  closeCreateFeed: () => void;
+
+  isSearchOpen: boolean;
+  toggleSearch: () => void;
+  closeSearch: () => void;
+
+  isNotificationOpen: boolean;
+  toggleNotification: () => void;
+  closeNotification: () => void;
+
+  closePanels: () => void;
+
+  toast: ToastMessage | null;
+  showToast: (message: string, variant?: ToastVariant) => void;
+  hideToast: () => void;
+}
+
 // 화면 여러 곳이 함께 보는 값 — 서버와는 상관없다.
-export const useUiStore = create((set) => ({
+export const useUiStore = create<UiState>()((set) => ({
   isCreateFeedOpen: false,
   openCreateFeed: () => set({ isCreateFeedOpen: true }),
   closeCreateFeed: () => set({ isCreateFeedOpen: false }),

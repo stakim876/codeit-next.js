@@ -6,11 +6,11 @@
   활용: 소셜 계정 연결 결과처럼 화면이 달라도 같은 알림을 띄울 때 쓴다.
 */
 
-// ~/instagram-next/components/GlobalToast.jsx
+// ~/instagram-next/components/GlobalToast.tsx
 "use client";
 
-import { useUiStore } from "@/stores/useUiStore.js";
-import Toast from "./Toast.jsx";
+import { useUiStore } from "@/stores/useUiStore.ts";
+import Toast from "./Toast.tsx";
 
 // 어느 화면에서 띄운 알림이든 여기서 그린다 — 알림의 글자와 종류는 store 에 있다.
 export default function GlobalToast() {

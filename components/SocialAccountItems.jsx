@@ -16,7 +16,7 @@ import { RiKakaoTalkFill } from "react-icons/ri";
 import { SiNaver } from "react-icons/si";
 import styles from "./Sidebar.module.scss";
 import { authApi, ApiError } from "@/services/api.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 메뉴에 그릴 제공자 셋 — 이 차례로 그린다.
 const PROVIDERS = [

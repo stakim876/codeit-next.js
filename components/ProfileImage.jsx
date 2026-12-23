@@ -12,7 +12,7 @@ import Image from "next/image";
 import styles from "./ProfileImage.module.scss";
 import { ApiError } from "@/services/api.js";
 import { useUpdateProfileImage } from "@/hooks/useUpdateProfileImage.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 import { DEFAULT_PROFILE_IMAGE } from "@/utils/profileImage.js";
 
 // editable 이면(내 프로필이면) 사진을 눌러 새 사진을 고를 수 있다.

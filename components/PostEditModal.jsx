@@ -16,7 +16,7 @@ import CreateFeedWrite from "./CreateFeedWrite.tsx";
 import { ApiError } from "@/services/api.js";
 import { useMe } from "@/hooks/useMe.js";
 import { useUpdatePost } from "@/hooks/useUpdatePost.js";
-import { useUiStore } from "@/stores/useUiStore.js";
+import { useUiStore } from "@/stores/useUiStore.ts";
 
 // 게시물의 글을 고치는 화면 — 만들기 모달의 글쓰기 단계를 그대로 쓰고, 제목과 버튼 글자만 다르다.
 // 사진은 고칠 수 없다 — 왼쪽에는 게시물의 지금 사진을 보여 주기만 한다.
